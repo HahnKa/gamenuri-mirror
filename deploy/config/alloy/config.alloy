@@ -142,19 +142,19 @@ loki.process "pipeline" {
   //   JSON    "level":"error"        (Python structlog · Go zap 등)
   //   MongoDB "s":"E"                (I 정보 · W 경고 · E 에러 · F 치명 — attr 안의 "error" 필드는 무시)
   stage.match {
-    selector = "{log_type!=\"access\", level=\"\"} |~ `(?i)(\\blevel=\"?(error|err|fatal|crit|critical|panic|alert|emerg)\\b|\"(level|lvl|severity)\": ?\"(error|err|fatal|critical|panic)\"|\"s\": ?\"[EF]\")`"
+    selector = "{log_type!=\"access\", level=\"\"} |~ \"(?i)(\\\\blevel=\\\"?(error|err|fatal|crit|critical|panic|alert|emerg)\\\\b|\\\"(level|lvl|severity)\\\": ?\\\"(error|err|fatal|critical|panic)\\\"|\\\"s\\\": ?\\\"[EF]\\\")\""
     stage.static_labels {
       values = { level = "error" }
     }
   }
   stage.match {
-    selector = "{log_type!=\"access\", level=\"\"} |~ `(?i)(\\blevel=\"?warn(ing)?\\b|\"(level|lvl|severity)\": ?\"warn(ing)?\"|\"s\": ?\"W\")`"
+    selector = "{log_type!=\"access\", level=\"\"} |~ \"(?i)(\\\\blevel=\\\"?warn(ing)?\\\\b|\\\"(level|lvl|severity)\\\": ?\\\"warn(ing)?\\\"|\\\"s\\\": ?\\\"W\\\")\""
     stage.static_labels {
       values = { level = "warn" }
     }
   }
   stage.match {
-    selector = "{log_type!=\"access\", level=\"\"} |~ `(?i)(\\blevel=\"?(info|debug|trace|notice)\\b|\"(level|lvl|severity)\": ?\"(info|debug|trace|notice)\"|\"s\": ?\"(I|D[0-9]?)\")`"
+    selector = "{log_type!=\"access\", level=\"\"} |~ \"(?i)(\\\\blevel=\\\"?(info|debug|trace|notice)\\\\b|\\\"(level|lvl|severity)\\\": ?\\\"(info|debug|trace|notice)\\\"|\\\"s\\\": ?\\\"(I|D[0-9]?)\\\")\""
     stage.static_labels {
       values = { level = "info" }
     }

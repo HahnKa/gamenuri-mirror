@@ -101,7 +101,10 @@
     },
     "colorMode": "background",
     "graphMode": "none",
-    "textMode": "value"
+    "textMode": "value",
+    "text": {
+     "valueSize": 34
+    }
    },
    "id": 1,
    "gridPos": {
@@ -1224,7 +1227,7 @@
       "properties": [
        {
         "id": "custom.width",
-        "value": 120
+        "value": 150
        }
       ]
      },

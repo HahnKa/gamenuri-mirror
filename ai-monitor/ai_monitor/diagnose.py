@@ -29,7 +29,7 @@ LIMITS = {"CPU": (0.75, 0.90), "메모리": (0.80, 0.90), "디스크": (0.80, 0.
 NODE = 'job="node"'
 FS = 'fstype!~"tmpfs|overlay|squashfs|nsfs",mountpoint=~"/|/var/lib/docker|/BACKUP.*"'
 NIC = 'device!~"lo|veth.*|docker.*|br-.*|vxlan.*|cali.*|flannel.*"'
-CPU_Q = f'1 - avg by (instance) (rate(node_cpu_seconds_total{{{NODE},mode="idle"}}[5m]))'
+CPU_Q = f'1 - avg by (instance) (rate(node_cpu_seconds_total{{{NODE},mode="idle"}}[1m]))'
 MEM_Q = f"1 - node_memory_MemAvailable_bytes{{{NODE}}} / node_memory_MemTotal_bytes{{{NODE}}}"
 DISK_Q = (
     f"max by (instance) (1 - node_filesystem_avail_bytes{{{NODE},{FS}}}"
@@ -52,7 +52,7 @@ NET_MB_Q = (
 SVC = "container_label_com_docker_swarm_service_name,container_label_com_docker_compose_service"
 CT = 'job="cadvisor",name!=""'
 TOP_MEM_Q = f"topk(3, sum by ({SVC}) (container_memory_working_set_bytes{{{CT}}}))"
-TOP_CPU_Q = f"topk(3, sum by ({SVC}) (rate(container_cpu_usage_seconds_total{{{CT}}}[5m])))"
+TOP_CPU_Q = f"topk(3, sum by ({SVC}) (rate(container_cpu_usage_seconds_total{{{CT}}}[1m])))"
 OOM_Q = f"sum by ({SVC}) (increase(container_oom_events_total{{{CT}}}[30m])) > 0"
 
 

@@ -7,7 +7,7 @@
   "pipeline"
  ],
  "timezone": "browser",
- "refresh": "30s",
+ "refresh": "10s",
  "time": {
   "from": "now-3h",
   "to": "now"

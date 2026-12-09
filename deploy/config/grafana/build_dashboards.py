@@ -532,7 +532,7 @@ class Board:
             "description": self.description,
             "tags": ["gamenuri", *self.tags],
             "timezone": "browser",
-            "refresh": "30s",
+            "refresh": "10s",
             "time": {"from": "now-3h", "to": "now"},
             "schemaVersion": 39,
             "editable": True,

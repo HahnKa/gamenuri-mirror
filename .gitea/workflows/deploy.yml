@@ -1,5 +1,5 @@
 # 겜누리 CI/CD — Gitea Actions (devops VM 의 runner 에서 실행)
-#   PR        : 검사(ruff · pytest)만
+#   PR        : 바뀐 경로만 검사 — Python(ruff · pytest) 또는 frontend(npm build). 문서만 바뀌면 아무것도 안 돈다
 #   main push : 검사 → Trivy DB 받기·검증 → 이미지 빌드 → Trivy(CRITICAL 이면 중단) → Harbor push(:git-sha) → swarm 배포 → 상태 확인
 #               ※ swarm 배포 · 상태 확인(deploy job)은 지금 꺼 둠
 # Gitea 저장소 Secrets: HARBOR_USER (robot$gamenuri+ci) · HARBOR_PASSWORD · DEPLOY_SSH_KEY (manager app1 의 deploy 계정 키)
@@ -26,7 +26,46 @@ env:
   REGISTRY: harbor.gamenuri.internal:8443
 
 jobs:
+  changes:
+    # PR 이 건드린 경로를 보고 어떤 검사를 돌릴지 정한다. main push 는 항상 전부 돈다 (이미지를 전부 만든다).
+    # 판정이 실패하거나 알 수 없으면 전부 돈다 (놓치는 것보다 더 도는 편이 낫다).
+    runs-on: self-hosted
+    outputs:
+      python: ${{ steps.f.outputs.python }}
+      frontend: ${{ steps.f.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+      - id: f
+        name: 바뀐 경로 판정
+        run: |
+          py=true; fe=true
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            if files=$(git diff --name-only "${{ github.event.pull_request.base.sha }}...HEAD" 2>/dev/null) && [ -n "$files" ]; then
+              py=false; fe=false
+              while IFS= read -r f; do
+                case "$f" in
+                  .gitea/*) py=true; fe=true ;;                                  # CI 자신
+                  frontend/*) fe=true ;;
+                  docs/contracts/*) py=true ;;                                   # 시험이 erd.sql · 메시지 형식을 읽는다
+                  docs/*|devops/*|dev/*|scripts/*|.github/*|.claude/*|.serena/*|.vscode/*) ;;
+                  */*) py=true ;;                                                # 그 밖의 폴더 (deploy/ 의 nginx 설정도 시험이 읽는다)
+                  *.md) ;;                                                       # 루트의 README · CLAUDE.md
+                  *) py=true ;;                                                  # 루트의 그 밖의 파일 (pyproject.toml 등)
+                esac
+              done < <(printf '%s\n' "$files")
+            fi
+          fi
+          echo "python=$py" >> "$GITHUB_OUTPUT"
+          echo "frontend=$fe" >> "$GITHUB_OUTPUT"
+          echo "검사 대상: python=$py frontend=$fe"
+
   test:
+    needs: changes
+    # 값이 비어 있어도(출력 전달 실패) 돈다: 'false' 로 명시된 때만 건너뛴다
+    if: needs.changes.outputs.python != 'false'
     runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
@@ -50,6 +89,26 @@ jobs:
               uv pip install -q pytest -r deploy/targets/requirements.txt -e shared $reqs
               python -m unittest discover -s deploy/targets -p "test_*.py"
               pytest -q -p no:cacheprovider
+            '
+
+  frontend-build:
+    # PR 에서만: 프론트 컴파일 오류를 머지 전에 잡는다. (main push 는 build 잡의 이미지 빌드가 같은 일을 한다)
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.frontend != 'false'
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: 빌드 (npm ci · npm run build, node:20 컨테이너 안에서)
+        run: |
+          NPM_CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/gamenuri-ci-npm
+          mkdir -p "$NPM_CACHE"
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp -e npm_config_cache=/npm-cache -e VITE_API_MODE=real \
+            -v "$NPM_CACHE":/npm-cache \
+            -v "$PWD":/w -w /w/frontend \
+            $REGISTRY/dockerhub/library/node:20-alpine sh -euxc '
+              npm ci --no-audit --no-fund
+              npm run build
             '
 
   trivy-db:

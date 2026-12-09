@@ -222,7 +222,10 @@ async def handle_group(group: list[dict]) -> None:
     proposals = _merge(*(actions.propose(g.get("labels", {}), ai) for g in group), d.proposals)
     icon = "🚨" if any(g.get("labels", {}).get("severity") == "critical" for g in group) else "⚠️"
     many = f" ×{len(group)}" if len(group) > 1 else ""
-    title = f"{icon} 경보 {lb.get('alertname')}{many} · {d.headline}"
+    # 점검이 정상이면 제목 끝에 '정상 작동 중' 대신 경보 설명 (경보인데 정상이라 보이면 헷갈림)
+    summary = a.get("annotations", {}).get("summary", "")
+    tail = d.headline if d.status not in (diagnose.OK, diagnose.NA) else summary or "점검 이상 없음"
+    title = f"{icon} 경보 {lb.get('alertname')}{many} · {tail}"
     section = alert_section(a)
     if len(group) > 1:
         section += f"\n*대상 {len(group)}개* {_targets(group)}"
@@ -235,7 +238,6 @@ async def handle_group(group: list[dict]) -> None:
     slack_ui.link_threads(fps[0], fps[1:])
     key = f"alert:{fps[0]}"
     # 장애 기록의 첫 줄 = 경보 설명 (점검이 정상이어도 무슨 경보인지 남게)
-    summary = a.get("annotations", {}).get("summary", "")
     incidents.open_incident(key, title, ([summary] if summary else []) + d.findings, ai)
     incidents.link_thread(key, slack_ui.thread_of(fps[0]))
 

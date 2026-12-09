@@ -69,6 +69,14 @@ def link_thread(key: str, ts: str | None) -> None:
         _save()
 
 
+def set_ai(key: str, ai: dict | None) -> None:
+    """감지 뒤 몇 초 늦게 온 AI 원인을 그 장애 기록에 채운다."""
+    data = _all()
+    if ai and (iid := data["open"].get(key)):
+        data["items"][iid]["ai_cause"] = ai.get("cause", "")
+        _save()
+
+
 def event(key: str, kind: str, text: str) -> None:
     data = _all()
     if iid := data["open"].get(key):

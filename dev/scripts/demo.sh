@@ -2,7 +2,7 @@
 # 장애 시연 — 일부러 장애를 내고 "감지 → Slack AI 판단 → 조치 → 복구 → 장애 보고서" 를 보여 준다.
 # (dev compose + --profile monitoring 이 떠 있어야 함. 화면: Grafana '00 관제 현황판' · Slack 채널)
 #
-#   ./dev/scripts/demo.sh api-down   # ① 백엔드(api) 중지 → 15~30초 뒤 🔴 경보 + '재시작' 체크박스 → 눌러서 복구
+#   ./dev/scripts/demo.sh api-down   # ① 백엔드(api) 중지 → 약 3초 안에 🔴 (AI 해석은 몇 초 뒤 같은 메시지에) 경보 + '재시작' 체크박스 → 눌러서 복구
 #   ./dev/scripts/demo.sh errors     # ② 에러 로그 폭주(시연용 문구) → 약 1분 뒤 '에러 로그 급증' (Loki 로그 경보)
 #   ./dev/scripts/demo.sh crash      # ③ Traceback 로그 → 15~30초 뒤 🚨 '비정상 종료 로그' (critical)
 #   ./dev/scripts/demo.sh cpu        # ④ CPU 과부하 → 1~2분 뒤 'CPU 과부하 · 가장 많이 쓰는 컨테이너 api'

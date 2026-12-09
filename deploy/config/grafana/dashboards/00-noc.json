@@ -7,7 +7,7 @@
   "noc"
  ],
  "timezone": "browser",
- "refresh": "2s",
+ "refresh": "1s",
  "time": {
   "from": "now-3h",
   "to": "now"

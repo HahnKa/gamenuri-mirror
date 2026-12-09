@@ -311,6 +311,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         asyncio.create_task(daily_report_loop()),
         asyncio.create_task(status_loop()),
         asyncio.create_task(watch.loop()),  # 자동 감시: 이상 → 바로 알림, 복구 → ✅
+        asyncio.create_task(watch.probe_loop()),  # 1초 빠른 확인 → 이상이면 점검을 바로 깨움
         asyncio.create_task(pipeline.loop()),  # ③ 데이터 파이프라인 이상 탐지
         asyncio.create_task(ops.capacity_loop()),  # ⑥ 주간 용량 보고
     ]

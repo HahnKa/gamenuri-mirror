@@ -31,8 +31,8 @@ scrape_configs:
   - job_name: cadvisor
     static_configs: [{ targets: ["cadvisor:8080"] }]
 
-  - job_name: ai-monitor                       # 2초 — 자동 점검 상태(ai_monitor_watch_level)가 배너에 바로
-    scrape_interval: 2s
+  - job_name: ai-monitor                       # 1초 — 자동 점검 상태(ai_monitor_watch_level)가 배너에 바로
+    scrape_interval: 1s
     static_configs: [{ targets: ["ai-monitor:8000"] }]
 
   - job_name: alertmanager

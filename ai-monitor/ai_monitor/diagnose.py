@@ -229,6 +229,18 @@ async def _get(client: httpx.AsyncClient, url: str) -> tuple[int, dict]:
         return 0, {}
 
 
+async def probe() -> frozenset[str]:
+    """빠른 확인 — 응답 없는 프론트 · 백엔드 이름 (1초마다 불려도 가볍게: HTTP 몇 번뿐)."""
+    s = get_settings()
+    t = min(1.0, s.check_timeout_sec)
+    urls = {"프론트": s.path_front_url} if s.path_front_url else {}
+    for b in (b.strip() for b in s.path_backends.split(",") if b.strip()):
+        urls[b] = f"http://{b}:{s.path_backend_port}/api/health"
+    async with httpx.AsyncClient(timeout=t) as client:
+        codes = await asyncio.gather(*(_get(client, u) for u in urls.values()))
+    return frozenset(n for n, (c, _) in zip(urls, codes, strict=True) if c not in (200, 503))
+
+
 async def _request_path(client: httpx.AsyncClient, d: Diagnosis) -> None:
     s = get_settings()
     path: list[Item] = []

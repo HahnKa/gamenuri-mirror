@@ -234,7 +234,9 @@ async def handle_group(group: list[dict]) -> None:
     )
     slack_ui.link_threads(fps[0], fps[1:])
     key = f"alert:{fps[0]}"
-    incidents.open_incident(key, title, d.findings, ai)
+    # 장애 기록의 첫 줄 = 경보 설명 (점검이 정상이어도 무슨 경보인지 남게)
+    summary = a.get("annotations", {}).get("summary", "")
+    incidents.open_incident(key, title, ([summary] if summary else []) + d.findings, ai)
     incidents.link_thread(key, slack_ui.thread_of(fps[0]))
 
 

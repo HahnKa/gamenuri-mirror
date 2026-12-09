@@ -1177,6 +1177,7 @@ def noc() -> Board:
         ],
         text_mode="value",  # 질의문이 이름으로 보이지 않게
     )
+    b.panels[-1]["options"]["text"] = {"valueSize": 34}  # 띠 글자 크기
     # ── 윗줄: 그룹별 · 전일 대비 · 상태 · 10일 추이 ──
     b.at = (0, 3, 6, 9)
     b.group_bars(
@@ -1428,7 +1429,7 @@ def noc() -> Board:
             ("state", "처리"),
             ("minutes", "분"),
         ],
-        widths={"발생": 70, "대상": 120, "처리": 80, "분": 45},
+        widths={"발생": 70, "대상": 150, "처리": 80, "분": 45},
         desc="ai-monitor 장애 기록 (자동 감시 · 경보 → 조치 → 복구). 복구되면 '처리 완료'",
         mappings={
             "처리": [

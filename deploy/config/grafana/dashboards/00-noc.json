@@ -7,7 +7,7 @@
   "noc"
  ],
  "timezone": "browser",
- "refresh": "10s",
+ "refresh": "5s",
  "time": {
   "from": "now-3h",
   "to": "now"
@@ -23,7 +23,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "(count(ALERTS{alertstate=\"firing\",severity=\"critical\"}) or vector(0)) * 1000 + (count(ALERTS{alertstate=\"firing\"}) or vector(0))",
+     "expr": "((count(ALERTS{alertstate=\"firing\",severity=\"critical\"}) or vector(0)) + (max(ai_monitor_watch_level) == bool 2 or vector(0))) * 1000 + (count(ALERTS{alertstate=\"firing\"}) or vector(0)) + (max(ai_monitor_watch_level) == bool 1 or vector(0)) + (max(ai_monitor_incidents_open) or vector(0))",
      "instant": true,
      "datasource": {
       "type": "prometheus",

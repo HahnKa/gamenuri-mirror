@@ -179,6 +179,11 @@ def _content(inc: dict) -> str:
     return tail[:80]
 
 
+def open_count() -> int:
+    """지금 '처리 중'인 장애 수 (관제 현황판 배너 · /metrics)."""
+    return len(_all()["open"])
+
+
 def board(n: int = 15) -> list[dict]:
     """진행 중인 것 먼저, 그다음 최근 복구된 것."""
     rows = recent(50)

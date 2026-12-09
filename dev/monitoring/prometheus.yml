@@ -1,8 +1,8 @@
 # 개발용 Prometheus — 운영 deploy/config/prometheus/prometheus.yml 과 같은 job 이름 · 같은 경보 규칙
 # 다른 점: 대상 수가 적다 (노드는 VM 1대, Kafka · DB exporter 없음 → 그 규칙은 조용히 비어 있음)
 global:
-  scrape_interval: 15s
-  evaluation_interval: 15s
+  scrape_interval: 5s                          # 개발은 5초 (운영 15s) — 화면 · 경보가 바로 바뀌게
+  evaluation_interval: 5s
   external_labels: { cluster: gamenuri-dev }
 
 rule_files: [/etc/prometheus/rules/*.yml]      # deploy/config/prometheus/rules 를 그대로 마운트

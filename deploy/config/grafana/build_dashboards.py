@@ -42,6 +42,7 @@ class Board:
         self.x = 0
         self.row_h = 0
         self.next_id = 1
+        self.refresh = "10s"  # 기본 새로고침 (관제 현황판은 5s)
         self.ds = DS  # 다음 패널의 데이터 출처 (로그 패널은 LOKI)
         self.at: tuple[int, int, int, int] | None = (
             None  # 다음 패널 위치를 직접 정할 때 (x, y, w, h)
@@ -532,7 +533,7 @@ class Board:
             "description": self.description,
             "tags": ["gamenuri", *self.tags],
             "timezone": "browser",
-            "refresh": "10s",
+            "refresh": self.refresh,
             "time": {"from": "now-3h", "to": "now"},
             "schemaVersion": 39,
             "editable": True,
@@ -1138,13 +1139,18 @@ def noc() -> Board:
         ["noc"],
     )
     b.ds = DS
+    b.refresh = "5s"  # 관제실 화면은 Grafana 최소 간격(5초)으로
     crit, warn = ALERT_SVC.format(sev="critical"), ALERT_SVC.format(sev="warning")
     # ── 맨 위 안내 띠 ──
     b.at = (0, 0, 24, 3)
     b.stat(
         "",
-        '(count(ALERTS{alertstate="firing",severity="critical"}) or vector(0)) * 1000 '
-        '+ (count(ALERTS{alertstate="firing"}) or vector(0))',
+        # 경보 규칙(for: 를 기다림) + ai-monitor 자동 점검(15초 · 바로) + 처리 중 장애 — 셋 중 가장 나쁜 쪽
+        '((count(ALERTS{alertstate="firing",severity="critical"}) or vector(0))'
+        " + (max(ai_monitor_watch_level) == bool 2 or vector(0))) * 1000"
+        ' + (count(ALERTS{alertstate="firing"}) or vector(0))'
+        " + (max(ai_monitor_watch_level) == bool 1 or vector(0))"
+        " + (max(ai_monitor_incidents_open) or vector(0))",
         thresholds=[(None, "blue"), (1, "orange"), (1000, "red")],
         mappings=[
             {

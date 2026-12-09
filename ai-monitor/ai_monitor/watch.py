@@ -18,6 +18,8 @@ from ai_monitor.config import get_settings
 FINGERPRINT = "watch"  # 해결 알림을 처음 경보 스레드에 달 때 쓰는 키
 _state: dict = {"problems": {}, "streak": 0, "pending": {}, "alerted_at": 0.0}
 stats = {"watch_runs": 0, "watch_alerts": 0, "watch_recovered": 0}
+# 마지막 점검 결과 (0 정상 · 1 주의 · 2 위험) — /metrics 로 내보내 관제 현황판 배너가 바로 바뀌게
+level = {"value": 0}
 
 
 def problems(d: diagnose.Diagnosis) -> dict[str, str]:
@@ -52,6 +54,7 @@ async def tick() -> str:
     stats["watch_runs"] += 1
     d = await diagnose.run()
     now = problems(d)
+    level["value"] = 2 if diagnose.CRIT in now.values() else 1 if now else 0
 
     # 같은 이상이 WATCH_CONFIRM 번 연속일 때만 확정 (정상 복귀는 바로 확정)
     if now and now == _state["pending"]:

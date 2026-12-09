@@ -97,3 +97,14 @@ def test_alerts_grouped_into_one_message(monkeypatch: pytest.MonkeyPatch) -> Non
     assert len(groups) == 1
     asyncio.run(main.handle_group(groups[0]))
     assert len(sent) == 1 and "user, game, price" in sent[0][0] and sent[0][1] is True
+
+
+def test_metrics_has_instant_status_gauges() -> None:
+    import asyncio
+
+    from ai_monitor import main, watch
+
+    watch.level["value"] = 2
+    text = asyncio.run(main.metrics())
+    assert "ai_monitor_watch_level 2" in text and "ai_monitor_incidents_open " in text
+    watch.level["value"] = 0

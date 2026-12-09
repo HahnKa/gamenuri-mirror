@@ -162,6 +162,11 @@ async def loop() -> None:
         _wake.clear()
 
 
+def wake() -> None:
+    """종합 점검을 바로 한 번 돌린다 (조치 직후 등)."""
+    _wake.set()
+
+
 async def probe_loop() -> None:
     """FAST_PROBE_SEC 마다 프론트 · 백엔드 응답만 본다. 죽음/살아남이 바뀌면 종합 점검을 깨운다."""
     sec = get_settings().fast_probe_sec

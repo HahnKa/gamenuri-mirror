@@ -9,6 +9,7 @@ SLACK_BOT_TOKEN(xoxb-) · SLACK_APP_TOKEN(xapp-) · SLACK_CHANNEL 이 모두 있
               → actions.execute() → 같은 스레드에 결과 답글
 """
 
+import asyncio
 import logging
 
 from ai_monitor import actions
@@ -231,13 +232,19 @@ def _register(app) -> None:  # noqa: ANN001
             return
         _done.add(ts)
         names = ", ".join(p.label for p in picked)
-        await client.chat_update(
-            channel=channel,
-            ts=ts,
-            text=body["message"].get("text", ""),
-            blocks=closed_blocks(body, f"▶ <@{user}> 실행 중: {names}"),
+        # '실행 중' 표시와 조치를 동시에 (Slack 왕복을 기다렸다가 조치하지 않는다)
+        _, *results = await asyncio.gather(
+            client.chat_update(
+                channel=channel,
+                ts=ts,
+                text=body["message"].get("text", ""),
+                blocks=closed_blocks(body, f"▶ <@{user}> 실행 중: {names}"),
+            ),
+            *(actions.execute(p, user) for p in picked),
         )
-        results = [await actions.execute(p, user) for p in picked]
+        from ai_monitor import watch
+
+        watch.wake()  # 조치 직후 바로 다시 점검 (복구를 1초 확인보다 먼저 볼 수 있게)
         from ai_monitor import incidents  # ① 장애 타임라인에 조치 기록
 
         incidents.event_by_thread(ts, "조치", f"{user} 실행: " + " / ".join(results))

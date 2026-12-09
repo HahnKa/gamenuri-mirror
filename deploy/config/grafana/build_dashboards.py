@@ -534,6 +534,7 @@ class Board:
             "tags": ["gamenuri", *self.tags],
             "timezone": "browser",
             "refresh": self.refresh,
+            "timepicker": {"refresh_intervals": ["1s", "2s", "5s", "10s", "30s", "1m", "5m"]},
             "time": {"from": "now-3h", "to": "now"},
             "schemaVersion": 39,
             "editable": True,
@@ -1120,8 +1121,9 @@ def grouped(expr: str, src: str) -> str:
 CONTAINERS = CT_NAME.format(
     q=f"count by ({SVC}) (container_last_seen{{{CT}}})"
 )  # 컨테이너 수 (svc 라벨)
+# 관제 현황판은 pending(조건은 맞았고 for: 대기 중)도 센다 — 확정(firing)을 기다리지 않고 화면이 바로 바뀌게
 ALERT_SVC = (  # 경보의 대상 이름을 svc 라벨로 (service → name → 컨테이너 라벨 순)
-    'label_replace(label_replace(label_replace(ALERTS{{alertstate="firing",severity="{sev}"}}, '
+    'label_replace(label_replace(label_replace(ALERTS{{alertstate=~"firing|pending",severity="{sev}"}}, '
     '"svc", "$1", "container_label_com_docker_swarm_service_name", "(.+)"), '
     '"svc", "$1", "name", "(.+)"), "svc", "$1", "service", "(.+)")'
 )
@@ -1146,9 +1148,9 @@ def noc() -> Board:
     b.stat(
         "",
         # 경보 규칙(for: 를 기다림) + ai-monitor 자동 점검(15초 · 바로) + 처리 중 장애 — 셋 중 가장 나쁜 쪽
-        '((count(ALERTS{alertstate="firing",severity="critical"}) or vector(0))'
+        '((count(ALERTS{alertstate=~"firing|pending",severity="critical"}) or vector(0))'
         " + (max(ai_monitor_watch_level) == bool 2 or vector(0))) * 1000"
-        ' + (count(ALERTS{alertstate="firing"}) or vector(0))'
+        ' + (count(ALERTS{alertstate=~"firing|pending"}) or vector(0))'
         " + (max(ai_monitor_watch_level) == bool 1 or vector(0))"
         " + (max(ai_monitor_incidents_open) or vector(0))",
         thresholds=[(None, "blue"), (1, "orange"), (1000, "red")],
@@ -1263,8 +1265,11 @@ def noc() -> Board:
         "대상 상태",
         [
             ("count(up == 1) or vector(0)", "정상"),
-            ('count(ALERTS{alertstate="firing",severity="warning"}) or vector(0)', "경고"),
-            ('count(ALERTS{alertstate="firing",severity="critical"}) or vector(0)', "장애"),
+            ('count(ALERTS{alertstate=~"firing|pending",severity="warning"}) or vector(0)', "경고"),
+            (
+                'count(ALERTS{alertstate=~"firing|pending",severity="critical"}) or vector(0)',
+                "장애",
+            ),
             ("count(up == 0) or vector(0)", "응답 없음"),
         ],
         colors={"정상": "#73BF69", "경고": "#FF9830", "장애": "#F2495C", "응답 없음": "#8E8E8E"},

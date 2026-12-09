@@ -16,12 +16,13 @@ scrape_configs:
     static_configs: [{ targets: ["localhost:9090"] }]
 
   - job_name: backend                          # 도메인 서비스 5개 (기본은 api 1개가 5개 이름을 다 받음)
+                                               # env: dev → BackendDegraded(정상 2개 미만) 제외 (개발은 1개씩)
     static_configs:
-      - { targets: ["user-svc:8000"], labels: { service: user } }
-      - { targets: ["game-svc:8000"], labels: { service: game } }
-      - { targets: ["price-svc:8000"], labels: { service: price } }
-      - { targets: ["review-svc:8000"], labels: { service: review } }
-      - { targets: ["event-svc:8000"], labels: { service: event } }
+      - { targets: ["user-svc:8000"], labels: { service: user, env: dev } }
+      - { targets: ["game-svc:8000"], labels: { service: game, env: dev } }
+      - { targets: ["price-svc:8000"], labels: { service: price, env: dev } }
+      - { targets: ["review-svc:8000"], labels: { service: review, env: dev } }
+      - { targets: ["event-svc:8000"], labels: { service: event, env: dev } }
 
   - job_name: node                             # 운영과 같은 job 이름 · role 라벨 (경보 규칙이 씀)
     static_configs:

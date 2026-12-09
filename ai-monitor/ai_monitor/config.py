@@ -56,6 +56,8 @@ class MonitorSettings(Settings):
     path_skip: str = ""
     path_kafka_brokers: int = 3  # 정상 브로커 수
     # ── 자동 감시 (ai_monitor/watch.py): 이상이 생기면 바로, 복구되면 스레드에 ✅ ──
+    # 경로 점검(헬스 체크) 한 번의 제한 시간 — 죽은 서비스에 오래 기다리면 감지가 그만큼 늦다
+    check_timeout_sec: float = 2.0
     watch_interval_sec: int = 15  # 점검 간격 (0 이면 끔). 🔴 는 바로, 🟡 는 2번 연속(30초)이면 알림
     watch_confirm: int = 2  # 같은 🟡 이상이 이 횟수 연속이어야 알림 (순간 튐 무시)
     watch_crit_immediate: bool = True  # 🔴 는 첫 감지에 바로 알림

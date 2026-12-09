@@ -19,7 +19,7 @@ FINGERPRINT = "watch"  # 해결 알림을 처음 경보 스레드에 달 때 쓰
 _state: dict = {"problems": {}, "streak": 0, "pending": {}, "alerted_at": 0.0}
 stats = {"watch_runs": 0, "watch_alerts": 0, "watch_recovered": 0}
 # 마지막 점검 결과 (0 정상 · 1 주의 · 2 위험) — /metrics 로 내보내 관제 현황판 배너가 바로 바뀌게
-level = {"value": 0}
+level = {"value": 0, "tick_sec": 0.0}
 
 
 def problems(d: diagnose.Diagnosis) -> dict[str, str]:
@@ -52,7 +52,9 @@ async def tick() -> str:
     from ai_monitor.main import _ai_once, post_incident_report, send  # 순환 import 방지
 
     stats["watch_runs"] += 1
+    t0 = time.monotonic()
     d = await diagnose.run()
+    level["tick_sec"] = round(time.monotonic() - t0, 2)  # 점검 자체에 걸린 시간 (/metrics)
     now = problems(d)
     level["value"] = 2 if diagnose.CRIT in now.values() else 1 if now else 0
 
@@ -113,10 +115,12 @@ async def loop() -> None:
         return
     await asyncio.sleep(30)  # 시작 직후에는 지표가 덜 쌓여 있다
     while True:
+        started = time.monotonic()
         try:
             action = await tick()
             if action:
-                print(f"[watch] {action}")
+                print(f"[watch] {action} ({time.monotonic() - started:.1f}초)")
         except Exception as e:  # noqa: BLE001 — 감시가 ai-monitor 를 멈추지 않게
             print(f"[watch] 점검 실패 {type(e).__name__}: {e}")
-        await asyncio.sleep(interval)
+        # 시작 시각 기준으로 간격을 맞춘다 (점검 · AI 에 걸린 시간만큼 다음 점검이 밀리지 않게)
+        await asyncio.sleep(max(0.5, interval - (time.monotonic() - started)))

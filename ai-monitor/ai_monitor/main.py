@@ -452,5 +452,6 @@ async def metrics() -> str:
     out = "".join(f"ai_monitor_{k}_total {v}\n" for k, v in stats.items())
     # 상태 게이지 — 관제 현황판 배너가 경보 규칙(for:)을 기다리지 않고 바로 바뀐다
     out += f"ai_monitor_watch_level {watch.level['value']}\n"
+    out += f"ai_monitor_watch_check_seconds {watch.level['tick_sec']}\n"
     out += f"ai_monitor_incidents_open {incidents.open_count()}\n"
     return out

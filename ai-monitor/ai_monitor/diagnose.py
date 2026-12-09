@@ -219,7 +219,7 @@ async def _resources(client: httpx.AsyncClient, d: Diagnosis) -> None:
 
 async def _get(client: httpx.AsyncClient, url: str) -> tuple[int, dict]:
     try:
-        r = await client.get(url, timeout=5)
+        r = await client.get(url, timeout=get_settings().check_timeout_sec)
         try:
             body = r.json()
         except ValueError:

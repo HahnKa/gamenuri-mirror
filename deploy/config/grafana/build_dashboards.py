@@ -1139,7 +1139,7 @@ def noc() -> Board:
         ["noc"],
     )
     b.ds = DS
-    b.refresh = "5s"  # 관제실 화면은 Grafana 최소 간격(5초)으로
+    b.refresh = "2s"  # 관제실 화면 (Grafana 최소 간격 미만이면 최소값: 운영 5s · dev 1s)
     crit, warn = ALERT_SVC.format(sev="critical"), ALERT_SVC.format(sev="warning")
     # ── 맨 위 안내 띠 ──
     b.at = (0, 0, 24, 3)

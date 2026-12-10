@@ -295,7 +295,7 @@ groups:
               or gamenuri:service_replicas_expected * 0
             )
           ) > 0
-          and on () (count(container_last_seen{container_label_com_docker_swarm_service_name!="", env!="dev"}) > 0)
+          and on () (count(time() - container_last_seen{container_label_com_docker_swarm_service_name!="", env!="dev"} < 60) > 0)
         for: 3m
         labels: {severity: warning}
         annotations:

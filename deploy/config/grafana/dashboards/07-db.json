@@ -61,12 +61,12 @@
   },
   {
    "type": "stat",
-   "title": "MariaDB 동작",
-   "description": "운영: Primary + Replica = 2 · 개발: 1",
+   "title": "MariaDB",
+   "description": "Primary · Replica 가 모두 응답하나 (운영 2대 · 개발 1대). 역할은 아래 '역할' 줄",
    "targets": [
     {
      "refId": "A",
-     "expr": "sum(mysql_up)",
+     "expr": "sum(mysql_up) - count(mysql_up)",
      "instant": true,
      "datasource": {
       "type": "prometheus",
@@ -85,11 +85,7 @@
         "color": "red"
        },
        {
-        "value": 1,
-        "color": "orange"
-       },
-       {
-        "value": 2,
+        "value": 0,
         "color": "green"
        }
       ]
@@ -97,9 +93,36 @@
      "color": {
       "mode": "thresholds"
      },
-     "mappings": [],
-     "noValue": "측정 안 함",
-     "decimals": 0
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "전부 동작",
+         "color": "green"
+        },
+        "-1": {
+         "text": "1대 멈춤",
+         "color": "red"
+        },
+        "-2": {
+         "text": "2대 멈춤",
+         "color": "red"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
+      }
+     ],
+     "noValue": "측정 안 함"
     },
     "overrides": []
    },
@@ -129,12 +152,12 @@
   },
   {
    "type": "stat",
-   "title": "MongoDB 정상 멤버",
-   "description": "rs0 복제 세트 중 정상인 멤버 수 (운영 3 · 개발 1). 2대면 쓰기는 계속된다",
+   "title": "MongoDB",
+   "description": "rs0 복제 세트 멤버가 모두 정상인가 (운영 3 · 개발 1). 1대 멈춰도 쓰기는 계속된다",
    "targets": [
     {
      "refId": "A",
-     "expr": "count(mongodb_rs_members_health == 1) or max(mongodb_up)",
+     "expr": "count(mongodb_rs_members_health == 1) - count(mongodb_rs_members_health)",
      "instant": true,
      "datasource": {
       "type": "prometheus",
@@ -153,11 +176,7 @@
         "color": "red"
        },
        {
-        "value": 1,
-        "color": "orange"
-       },
-       {
-        "value": 3,
+        "value": 0,
         "color": "green"
        }
       ]
@@ -165,9 +184,36 @@
      "color": {
       "mode": "thresholds"
      },
-     "mappings": [],
-     "noValue": "측정 안 함",
-     "decimals": 0
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "전부 동작",
+         "color": "green"
+        },
+        "-1": {
+         "text": "1대 멈춤",
+         "color": "red"
+        },
+        "-2": {
+         "text": "2대 멈춤",
+         "color": "red"
+        }
+       }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
+      }
+     ],
+     "noValue": "측정 안 함"
     },
     "overrides": []
    },
@@ -250,6 +296,16 @@
          "color": "red"
         }
        }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
       }
      ],
      "noValue": "측정 안 함"
@@ -325,6 +381,16 @@
          "text": "동작 중"
         }
        }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
       }
      ],
      "noValue": "측정 안 함"
@@ -389,7 +455,18 @@
      "color": {
       "mode": "thresholds"
      },
-     "mappings": [],
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
+      }
+     ],
      "noValue": "측정 안 함",
      "decimals": 1
     },
@@ -464,6 +541,16 @@
          "text": "성공"
         }
        }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
       }
      ],
      "noValue": "측정 안 함"
@@ -496,12 +583,267 @@
   },
   {
    "type": "row",
-   "title": "MariaDB — 가격 · 게임 · 사용자 (정제값)",
+   "title": "역할 — 누가 Primary(쓰기) · Replica/Secondary(읽기 · 백업)인가",
    "id": 9,
    "collapsed": false,
    "gridPos": {
     "x": 0,
     "y": 7,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "type": "table",
+   "title": "MariaDB 역할",
+   "description": "read_only 로 판단: 0 = Primary(mariadb-pr, 쓰기), 1 = Replica(mariadb-re, 읽기 · 백업이 여기서 덤프)",
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max by (instance) (mysql_global_variables_read_only)",
+     "instant": true,
+     "format": "table",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     }
+    }
+   ],
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true,
+       "__name__": true
+      },
+      "includeByName": {
+       "instance": true,
+       "Value": true
+      },
+      "renameByName": {
+       "instance": "서버 (exporter)",
+       "Value": "역할"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "없음",
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "Primary — 쓰기",
+         "color": "blue"
+        },
+        "1": {
+         "text": "Replica — 읽기 전용",
+         "color": "purple"
+        }
+       }
+      }
+     ],
+     "custom": {
+      "cellOptions": {
+       "type": "color-background"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "showHeader": true,
+    "footer": {
+     "show": false
+    }
+   },
+   "id": 10,
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 8,
+    "h": 6
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   }
+  },
+  {
+   "type": "table",
+   "title": "MariaDB 복제 상태 (Replica)",
+   "description": "Primary 의 변경을 받아(IO) 적용(SQL)하고 있나. 멈춤이면 MariaDBReplicationBroken",
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "min by (instance) (mysql_slave_status_slave_io_running * mysql_slave_status_slave_sql_running)",
+     "instant": true,
+     "format": "table",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     }
+    }
+   ],
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true,
+       "__name__": true
+      },
+      "includeByName": {
+       "instance": true,
+       "Value": true
+      },
+      "renameByName": {
+       "instance": "Replica",
+       "Value": "복제"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "없음",
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "1": {
+         "text": "정상 (IO · SQL 동작)",
+         "color": "green"
+        },
+        "0": {
+         "text": "멈춤",
+         "color": "red"
+        }
+       }
+      }
+     ],
+     "custom": {
+      "cellOptions": {
+       "type": "color-background"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "showHeader": true,
+    "footer": {
+     "show": false
+    }
+   },
+   "id": 11,
+   "gridPos": {
+    "x": 8,
+    "y": 8,
+    "w": 8,
+    "h": 6
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   }
+  },
+  {
+   "type": "table",
+   "title": "MongoDB 멤버 (rs0)",
+   "description": "PRIMARY 1대가 쓰기, SECONDARY 가 복제 · 백업(readPreference=secondary). PRIMARY 가 죽으면 SECONDARY 가 선출된다",
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max by (member_idx, member_state) (mongodb_rs_members_health)",
+     "instant": true,
+     "format": "table",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     }
+    }
+   ],
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true,
+       "__name__": true
+      },
+      "includeByName": {
+       "member_idx": true,
+       "member_state": true,
+       "Value": true
+      },
+      "renameByName": {
+       "member_idx": "멤버",
+       "member_state": "역할",
+       "Value": "상태"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "없음",
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "1": {
+         "text": "정상",
+         "color": "green"
+        },
+        "0": {
+         "text": "이상",
+         "color": "red"
+        }
+       }
+      }
+     ],
+     "custom": {
+      "cellOptions": {
+       "type": "color-background"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "showHeader": true,
+    "footer": {
+     "show": false
+    }
+   },
+   "id": 12,
+   "gridPos": {
+    "x": 16,
+    "y": 8,
+    "w": 8,
+    "h": 6
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   }
+  },
+  {
+   "type": "row",
+   "title": "MariaDB — 가격 · 게임 · 사용자 (정제값)",
+   "id": 13,
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 14,
     "w": 24,
     "h": 1
    },
@@ -553,10 +895,10 @@
      "sort": "desc"
     }
    },
-   "id": 10,
+   "id": 14,
    "gridPos": {
     "x": 0,
-    "y": 8,
+    "y": 15,
     "w": 8,
     "h": 8
    },
@@ -631,10 +973,10 @@
      "sort": "desc"
     }
    },
-   "id": 11,
+   "id": 15,
    "gridPos": {
     "x": 8,
-    "y": 8,
+    "y": 15,
     "w": 8,
     "h": 8
    },
@@ -705,10 +1047,10 @@
      "sort": "desc"
     }
    },
-   "id": 12,
+   "id": 16,
    "gridPos": {
     "x": 16,
-    "y": 8,
+    "y": 15,
     "w": 8,
     "h": 8
    },
@@ -763,10 +1105,10 @@
      "sort": "desc"
     }
    },
-   "id": 13,
+   "id": 17,
    "gridPos": {
     "x": 0,
-    "y": 16,
+    "y": 23,
     "w": 8,
     "h": 8
    },
@@ -821,10 +1163,10 @@
      "sort": "desc"
     }
    },
-   "id": 14,
+   "id": 18,
    "gridPos": {
     "x": 8,
-    "y": 16,
+    "y": 23,
     "w": 8,
     "h": 8
    },
@@ -879,10 +1221,10 @@
      "sort": "desc"
     }
    },
-   "id": 15,
+   "id": 19,
    "gridPos": {
     "x": 16,
-    "y": 16,
+    "y": 23,
     "w": 8,
     "h": 8
    },
@@ -894,11 +1236,11 @@
   {
    "type": "row",
    "title": "MongoDB — 원본 JSON · 리뷰",
-   "id": 16,
+   "id": 20,
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 24,
+    "y": 31,
     "w": 24,
     "h": 1
    },
@@ -950,10 +1292,10 @@
      "sort": "desc"
     }
    },
-   "id": 17,
+   "id": 21,
    "gridPos": {
     "x": 0,
-    "y": 25,
+    "y": 32,
     "w": 8,
     "h": 8
    },
@@ -1008,10 +1350,10 @@
      "sort": "desc"
     }
    },
-   "id": 18,
+   "id": 22,
    "gridPos": {
     "x": 8,
-    "y": 25,
+    "y": 32,
     "w": 8,
     "h": 8
    },
@@ -1082,10 +1424,10 @@
      "sort": "desc"
     }
    },
-   "id": 19,
+   "id": 23,
    "gridPos": {
     "x": 16,
-    "y": 25,
+    "y": 32,
     "w": 8,
     "h": 8
    },
@@ -1097,11 +1439,11 @@
   {
    "type": "row",
    "title": "Elasticsearch — 검색",
-   "id": 20,
+   "id": 24,
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 33,
+    "y": 40,
     "w": 24,
     "h": 1
    },
@@ -1162,10 +1504,10 @@
      "sort": "desc"
     }
    },
-   "id": 21,
+   "id": 25,
    "gridPos": {
     "x": 0,
-    "y": 34,
+    "y": 41,
     "w": 8,
     "h": 8
    },
@@ -1240,10 +1582,10 @@
      "sort": "desc"
     }
    },
-   "id": 22,
+   "id": 26,
    "gridPos": {
     "x": 8,
-    "y": 34,
+    "y": 41,
     "w": 8,
     "h": 8
    },
@@ -1318,10 +1660,10 @@
      "sort": "desc"
     }
    },
-   "id": 23,
+   "id": 27,
    "gridPos": {
     "x": 16,
-    "y": 34,
+    "y": 41,
     "w": 8,
     "h": 8
    },
@@ -1368,7 +1710,8 @@
    "fieldConfig": {
     "defaults": {
      "unit": "short",
-     "noValue": "없음"
+     "noValue": "없음",
+     "mappings": []
     },
     "overrides": []
    },
@@ -1378,10 +1721,10 @@
      "show": false
     }
    },
-   "id": 24,
+   "id": 28,
    "gridPos": {
     "x": 0,
-    "y": 42,
+    "y": 49,
     "w": 12,
     "h": 8
    },
@@ -1436,10 +1779,10 @@
      "sort": "desc"
     }
    },
-   "id": 25,
+   "id": 29,
    "gridPos": {
     "x": 12,
-    "y": 42,
+    "y": 49,
     "w": 12,
     "h": 8
    },
@@ -1503,10 +1846,10 @@
      "sort": "desc"
     }
    },
-   "id": 26,
+   "id": 30,
    "gridPos": {
     "x": 0,
-    "y": 50,
+    "y": 57,
     "w": 24,
     "h": 6
    },
@@ -1518,11 +1861,11 @@
   {
    "type": "row",
    "title": "Valkey — 세션 · 캐시",
-   "id": 27,
+   "id": 31,
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 56,
+    "y": 63,
     "w": 24,
     "h": 1
    },
@@ -1594,10 +1937,10 @@
      "sort": "desc"
     }
    },
-   "id": 28,
+   "id": 32,
    "gridPos": {
     "x": 0,
-    "y": 57,
+    "y": 64,
     "w": 8,
     "h": 8
    },
@@ -1652,10 +1995,10 @@
      "sort": "desc"
     }
    },
-   "id": 29,
+   "id": 33,
    "gridPos": {
     "x": 8,
-    "y": 57,
+    "y": 64,
     "w": 8,
     "h": 8
    },
@@ -1728,10 +2071,10 @@
      "sort": "desc"
     }
    },
-   "id": 30,
+   "id": 34,
    "gridPos": {
     "x": 16,
-    "y": 57,
+    "y": 64,
     "w": 8,
     "h": 8
    },
@@ -1743,11 +2086,11 @@
   {
    "type": "row",
    "title": "백업 (매일 03시 · MariaDB + MongoDB 덤프)",
-   "id": 31,
+   "id": 35,
    "collapsed": false,
    "gridPos": {
     "x": 0,
-    "y": 65,
+    "y": 72,
     "w": 24,
     "h": 1
    },
@@ -1799,10 +2142,10 @@
      "sort": "desc"
     }
    },
-   "id": 32,
+   "id": 36,
    "gridPos": {
     "x": 0,
-    "y": 66,
+    "y": 73,
     "w": 12,
     "h": 8
    },
@@ -1857,10 +2200,10 @@
      "sort": "desc"
     }
    },
-   "id": 33,
+   "id": 37,
    "gridPos": {
     "x": 12,
-    "y": 66,
+    "y": 73,
     "w": 12,
     "h": 8
    },

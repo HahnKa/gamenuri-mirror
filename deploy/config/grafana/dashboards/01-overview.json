@@ -97,7 +97,18 @@
      "color": {
       "mode": "thresholds"
      },
-     "mappings": [],
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
+      }
+     ],
      "noValue": "측정 안 함"
     },
     "overrides": []
@@ -156,7 +167,18 @@
      "color": {
       "mode": "thresholds"
      },
-     "mappings": [],
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
+      }
+     ],
      "noValue": "측정 안 함",
      "decimals": 1
     },
@@ -224,7 +246,18 @@
      "color": {
       "mode": "thresholds"
      },
-     "mappings": [],
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
+      }
+     ],
      "noValue": "측정 안 함"
     },
     "overrides": []
@@ -291,7 +324,18 @@
      "color": {
       "mode": "thresholds"
      },
-     "mappings": [],
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
+      }
+     ],
      "noValue": "측정 안 함"
     },
     "overrides": []
@@ -354,7 +398,18 @@
      "color": {
       "mode": "thresholds"
      },
-     "mappings": [],
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
+      }
+     ],
      "noValue": "측정 안 함"
     },
     "overrides": []
@@ -417,7 +472,18 @@
      "color": {
       "mode": "thresholds"
      },
-     "mappings": [],
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
+      }
+     ],
      "noValue": "측정 안 함"
     },
     "overrides": []
@@ -497,7 +563,18 @@
      "color": {
       "mode": "thresholds"
      },
-     "mappings": [],
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
+      }
+     ],
      "noValue": "측정 안 함",
      "decimals": 0
     },
@@ -565,7 +642,18 @@
      "color": {
       "mode": "thresholds"
      },
-     "mappings": [],
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
+      }
+     ],
      "noValue": "측정 안 함",
      "decimals": 0
     },
@@ -633,7 +721,18 @@
      "color": {
       "mode": "thresholds"
      },
-     "mappings": [],
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
+      }
+     ],
      "noValue": "측정 안 함",
      "decimals": 0
     },
@@ -701,7 +800,18 @@
      "color": {
       "mode": "thresholds"
      },
-     "mappings": [],
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
+      }
+     ],
      "noValue": "측정 안 함",
      "decimals": 1
     },
@@ -1066,7 +1176,8 @@
    "fieldConfig": {
     "defaults": {
      "unit": "short",
-     "noValue": "없음"
+     "noValue": "없음",
+     "mappings": []
     },
     "overrides": []
    },
@@ -1130,7 +1241,8 @@
    "fieldConfig": {
     "defaults": {
      "unit": "short",
-     "noValue": "없음"
+     "noValue": "없음",
+     "mappings": []
     },
     "overrides": []
    },
@@ -1210,6 +1322,16 @@
          "text": "정상"
         }
        }
+      },
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
       }
      ],
      "noValue": "측정 안 함"
@@ -1278,7 +1400,18 @@
      "color": {
       "mode": "thresholds"
      },
-     "mappings": [],
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "측정 안 함",
+         "color": "#56606E"
+        }
+       }
+      }
+     ],
      "noValue": "측정 안 함",
      "decimals": 0
     },

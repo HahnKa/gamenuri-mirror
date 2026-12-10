@@ -111,11 +111,15 @@ class Board:
         text_mode: str = "",
     ) -> None:
         steps = [{"value": v, "color": c} for v, c in (thresholds or [(None, "green")])]
+        no_data = {  # 데이터가 없으면 회색 '측정 안 함' (빨강이면 장애처럼 보인다)
+            "type": "special",
+            "options": {"match": "null", "result": {"text": "측정 안 함", "color": "#56606E"}},
+        }
         defaults: dict = {
             "unit": unit,
             "thresholds": {"mode": "absolute", "steps": steps},
             "color": {"mode": "thresholds"},
-            "mappings": mappings or [],
+            "mappings": [*(mappings or []), no_data],
             "noValue": "측정 안 함",
         }
         if decimals is not None:
@@ -239,8 +243,9 @@ class Board:
         desc: str = "",
         value_name: str = "값",
         unit: str = "short",
+        mappings: list[dict] | None = None,
     ) -> None:
-        """columns: {라벨 이름: 화면 이름}. 나머지 라벨은 숨긴다."""
+        """columns: {라벨 이름: 화면 이름}. 나머지 라벨은 숨긴다. mappings: 값 → 글자 · 색."""
         rename = {**columns, "Value": value_name}
         self._add(
             {
@@ -258,7 +263,19 @@ class Board:
                         },
                     }
                 ],
-                "fieldConfig": {"defaults": {"unit": unit, "noValue": "없음"}, "overrides": []},
+                "fieldConfig": {
+                    "defaults": {
+                        "unit": unit,
+                        "noValue": "없음",
+                        "mappings": mappings or [],
+                        **(
+                            {"custom": {"cellOptions": {"type": "color-background"}}}
+                            if mappings
+                            else {}
+                        ),
+                    },
+                    "overrides": [],
+                },
                 "options": {"showHeader": True, "footer": {"show": False}},
             },
             w,
@@ -1778,20 +1795,30 @@ def databases() -> Board:
         h=2,
     )
     b.row("지금 상태")
+    down = [
+        {
+            "type": "value",
+            "options": {
+                "0": {"text": "전부 동작", "color": "green"},
+                "-1": {"text": "1대 멈춤", "color": "red"},
+                "-2": {"text": "2대 멈춤", "color": "red"},
+            },
+        }
+    ]
     b.stat(
-        "MariaDB 동작",
-        "sum(mysql_up)",
-        decimals=0,
-        thresholds=[(None, "red"), (1, "orange"), (2, "green")],
-        desc="운영: Primary + Replica = 2 · 개발: 1",
+        "MariaDB",
+        "sum(mysql_up) - count(mysql_up)",
+        mappings=down,
+        thresholds=[(None, "red"), (0, "green")],
+        desc="Primary · Replica 가 모두 응답하나 (운영 2대 · 개발 1대). 역할은 아래 '역할' 줄",
         w=4,
     )
     b.stat(
-        "MongoDB 정상 멤버",
-        "count(mongodb_rs_members_health == 1) or max(mongodb_up)",
-        decimals=0,
-        thresholds=[(None, "red"), (1, "orange"), (3, "green")],
-        desc="rs0 복제 세트 중 정상인 멤버 수 (운영 3 · 개발 1). 2대면 쓰기는 계속된다",
+        "MongoDB",
+        "count(mongodb_rs_members_health == 1) - count(mongodb_rs_members_health)",
+        mappings=down,
+        thresholds=[(None, "red"), (0, "green")],
+        desc="rs0 복제 세트 멤버가 모두 정상인가 (운영 3 · 개발 1). 1대 멈춰도 쓰기는 계속된다",
         w=4,
     )
     b.stat(
@@ -1826,6 +1853,62 @@ def databases() -> Board:
         thresholds=[(None, "red"), (1, "green")],
         desc="실패면 backup 서비스 로그 확인: docker service logs gamenuri_backup",
         w=4,
+    )
+
+    b.row("역할 — 누가 Primary(쓰기) · Replica/Secondary(읽기 · 백업)인가")
+    b.table(
+        "MariaDB 역할",
+        "max by (instance) (mysql_global_variables_read_only)",
+        {"instance": "서버 (exporter)"},
+        value_name="역할",
+        mappings=[
+            {
+                "type": "value",
+                "options": {
+                    "0": {"text": "Primary — 쓰기", "color": "blue"},
+                    "1": {"text": "Replica — 읽기 전용", "color": "purple"},
+                },
+            }
+        ],
+        desc="read_only 로 판단: 0 = Primary(mariadb-pr, 쓰기), 1 = Replica(mariadb-re, 읽기 · 백업이 여기서 덤프)",
+        w=8,
+        h=6,
+    )
+    b.table(
+        "MariaDB 복제 상태 (Replica)",
+        "min by (instance) (mysql_slave_status_slave_io_running * mysql_slave_status_slave_sql_running)",
+        {"instance": "Replica"},
+        value_name="복제",
+        mappings=[
+            {
+                "type": "value",
+                "options": {
+                    "1": {"text": "정상 (IO · SQL 동작)", "color": "green"},
+                    "0": {"text": "멈춤", "color": "red"},
+                },
+            }
+        ],
+        desc="Primary 의 변경을 받아(IO) 적용(SQL)하고 있나. 멈춤이면 MariaDBReplicationBroken",
+        w=8,
+        h=6,
+    )
+    b.table(
+        "MongoDB 멤버 (rs0)",
+        "max by (member_idx, member_state) (mongodb_rs_members_health)",
+        {"member_idx": "멤버", "member_state": "역할"},
+        value_name="상태",
+        mappings=[
+            {
+                "type": "value",
+                "options": {
+                    "1": {"text": "정상", "color": "green"},
+                    "0": {"text": "이상", "color": "red"},
+                },
+            }
+        ],
+        desc="PRIMARY 1대가 쓰기, SECONDARY 가 복제 · 백업(readPreference=secondary). PRIMARY 가 죽으면 SECONDARY 가 선출된다",
+        w=8,
+        h=6,
     )
 
     b.row("MariaDB — 가격 · 게임 · 사용자 (정제값)")

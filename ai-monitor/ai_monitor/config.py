@@ -85,7 +85,8 @@ class MonitorSettings(Settings):
     runbook_base_url: str = ""  # 런북 문서 주소 (Gitea 의 docs/runbooks/alerts.md). 비면 링크 없음
     alertmanager_url: str = "http://alertmanager:9093"  # Slack [1시간 조용히] → silence 생성
     mute_minutes: int = 60
-    watchdog_timeout_sec: int = 180  # Watchdog 심장 박동이 이만큼 없으면 Slack 직접 알림 (0 끔)
+    # Watchdog 심장 박동(Alertmanager 가 1~2분마다)이 이만큼 없으면 Slack 직접 알림 (0 끔)
+    watchdog_timeout_sec: int = 300
 
     # ③ 데이터 파이프라인 이상 탐지
     pipeline_check_min: int = 30  # 점검 간격 (0 이면 끔)

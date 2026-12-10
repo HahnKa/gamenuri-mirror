@@ -30,7 +30,7 @@ docker service logs --tail 100 gamenuri_<서비스>
 ## 감시 시스템
 
 ### Watchdog
-- **뜻**: 늘 울리는 경보(심장 박동). Alertmanager 가 1분마다 ai-monitor `/heartbeat` 로 보낸다. **정상이면 아무 일도 없다.**
+- **뜻**: 늘 울리는 경보(심장 박동). Alertmanager 가 1~2분마다 ai-monitor `/heartbeat` 로 보낸다 (5분 끊기면 알림). **정상이면 아무 일도 없다.**
 - **이 링크로 왔다면**: ai-monitor 가 "🚨 감시 시스템 응답 없음" 을 보낸 것 → **Prometheus 나 Alertmanager 가 멈춰서 다른 경보도 오지 않는 상태**
 - **확인**: `docker service ps gamenuri_prometheus gamenuri_alertmanager` · Prometheus `/-/ready` · Alertmanager 설정의 `alertname="Watchdog"` 경로
 - **조치**: 멈춘 쪽 `docker service update --force gamenuri_<그것>`. 설정 오류면 직전 config 로 되돌림

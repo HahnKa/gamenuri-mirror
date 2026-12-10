@@ -191,3 +191,13 @@ docker node ls                                     # 노드 · 매니저 상태
 - 로컬(PC 1대) 스택은 복제 수 경보를 끄고(`replicas.off.yml`) 입구 확인(blackbox)을 뺀다
 - 처음 배포 후: `post-deploy.sh` 를 다시 실행한다 (exporter 의 `SLAVE MONITOR` 권한)
 
+### 운영 장치 (12/10 추가 — 현업 기준)
+
+| 장치 | 무엇 | 어디 |
+|---|---|---|
+| **Watchdog** | 늘 울리는 경보가 1분마다 ai-monitor `/heartbeat` 로. 끊기면(Prometheus · Alertmanager 다운) ai-monitor 가 Slack 에 **직접** 알림 | `rules/platform.rules.yml`(meta) · `alertmanager.yml`(heartbeat 경로) · `WATCHDOG_TIMEOUT_SEC` |
+| **런북** | 모든 경보의 뜻 · 확인 · 조치 · 담당. Slack 경보에 **📖 대응 절차** 링크 | `docs/runbooks/alerts.md` · `RUNBOOK_BASE_URL` |
+| **SLO** | 가용성 99.5% · 1초 안 응답 95%. 경보는 **오류 예산 소진율**(14.4배 🚨 · 6배 ⚠️) | `rules/platform.rules.yml`(slo) · Grafana **08 서비스 수준** |
+| **배포 표시** | 모든 그래프에 세로선: 앱 컨테이너 시작(배포 · 재시작) · `POST /deploys` 기록 | Grafana annotation |
+| **잠시 끄기** | Slack **[🔕 60분 조용히]** → Alertmanager silence (자동 점검은 음소거). 끝나면 저절로 다시 울림 | `MUTE_MINUTES` · `ALERTMANAGER_URL` |
+

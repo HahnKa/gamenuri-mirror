@@ -8,6 +8,7 @@
 #   ./dev/scripts/demo.sh cpu        # ④ CPU 과부하 → 1~2분 뒤 'CPU 과부하 · 가장 많이 쓰는 컨테이너 api'
 #   ./dev/scripts/demo.sh valkey-down # ⑤ 캐시(Valkey) 중지 → 약 30초 뒤 'Valkey 다운' (07 데이터베이스)
 #   ./dev/scripts/demo.sh backup-fail # ⑥ 백업 실패 결과를 보냄 → 바로 '백업 실패' 🚨 (backup-ok 로 되돌림)
+#   ./dev/scripts/demo.sh watchdog   # ⑦ Alertmanager 중지 → 감시 신호가 끊겨 '감시 시스템 응답 없음' (WATCHDOG_TIMEOUT_SEC 뒤)
 #   ./dev/scripts/demo.sh status     # 지금 울리는 경보 · 장애 현황 표
 #   ./dev/scripts/demo.sh stop       # 시연 정리 (부하 멈춤 · api 다시 켬) — 조치 버튼을 안 눌렀을 때
 #
@@ -96,6 +97,16 @@ EOF2
 u.urlopen(u.Request("http://pushgateway:9091/metrics/job/gamenuri_backup", sys.stdin.buffer.read(), method="POST"), timeout=5)'
     echo "  → Grafana '07 데이터베이스' 백업 칸 · 실패면 몇 초 뒤 Slack 🚨 '백업 실패'"
     ;;
+  watchdog)
+    T=$($C exec -T ai-monitor python -c "from ai_monitor.config import get_settings as g; print(g().watchdog_timeout_sec)" | tr -d '\r')
+    say "⑦ Alertmanager 중지 — 감시 시스템이 죽으면 다른 경보도 안 온다 (조용함 ≠ 정상)"
+    $C stop alertmanager
+    cat <<EOF2
+  지켜볼 곳
+   - 약 ${T}초 뒤 Slack 🚨 '감시 시스템 응답 없음' — ai-monitor 가 Alertmanager 를 거치지 않고 직접 보냄
+  복구: ./dev/scripts/demo.sh stop  → 1~2분 뒤 ✅ '감시 시스템 복구'
+EOF2
+    ;;
   status)
     say "울리는 경보 (Alertmanager)"
     $C exec -T alertmanager wget -qO- http://localhost:9093/api/v2/alerts | python3 -c "
@@ -120,7 +131,8 @@ for p in filter(str.isdigit, os.listdir('/proc')):
             os.kill(int(p), signal.SIGKILL)
     except OSError:
         pass" 2>/dev/null || true
-    $C start "$SVC" valkey >/dev/null && echo "  ✔ $SVC · valkey 켜짐 · CPU 부하 멈춤 → 몇 초 뒤 복구 알림"
+    $C start "$SVC" valkey alertmanager >/dev/null \
+      && echo "  ✔ $SVC · valkey · alertmanager 켜짐 · CPU 부하 멈춤 → 몇 초 뒤 복구 알림"
     ;;
   *)
     sed -n '2,12p' "$0"; exit 1 ;;

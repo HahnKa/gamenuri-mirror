@@ -563,7 +563,7 @@ class Board:
                 for u, t in LINKS
                 if u != self.uid
             ],
-            "annotations": {"list": []},
+            "annotations": {"list": DEPLOY_MARKS},
         }
 
 
@@ -576,6 +576,33 @@ LINKS = [
     ("gamenuri-logs", "05 로그 · 에러"),
     ("gamenuri-web", "06 웹 접속 로그"),
     ("gamenuri-db", "07 데이터베이스"),
+    ("gamenuri-slo", "08 서비스 수준 (SLO)"),
+]
+# 모든 대시보드 그래프에 세로선: 앱 컨테이너가 새로 시작(배포 · 재시작)한 때 · POST /deploys 로 기록한 배포
+APP_RE = ".*(api|svc|frontend|gateway|refiner|collector|connect).*"
+DEPLOY_MARKS = [
+    {
+        "name": "배포 · 재시작",
+        "datasource": {"type": "prometheus", "uid": "prometheus"},
+        "enable": True,
+        "iconColor": "#5794F2",
+        "expr": f'max by (name, image) (container_start_time_seconds{{name=~"{APP_RE}"}}) * 1000',
+        "useValueForTime": True,
+        "step": "1m",
+        "titleFormat": "{{name}} 시작",
+        "textFormat": "이미지 {{image}} — 새 이미지면 배포, 같으면 재시작",
+    },
+    {
+        "name": "배포 기록",
+        "datasource": {"type": "prometheus", "uid": "prometheus"},
+        "enable": True,
+        "iconColor": "#F2CC0C",
+        "expr": "max by (service, version) (ai_monitor_deploy_timestamp_seconds) * 1000",
+        "useValueForTime": True,
+        "step": "1m",
+        "titleFormat": "{{service}} 배포",
+        "textFormat": "버전 {{version}} (POST /deploys)",
+    },
 ]
 RED = [(None, "green"), (0.8, "orange"), (0.9, "red")]
 CPU_T = [(None, "green"), (0.75, "orange"), (0.9, "red")]
@@ -628,7 +655,7 @@ def overview() -> Board:
     )
     b.stat(
         "울리는 경보",
-        'count(ALERTS{alertstate="firing"}) or vector(0)',
+        'count(ALERTS{alertname!="Watchdog",alertstate="firing"}) or vector(0)',
         thresholds=[(None, "green"), (1, "red")],
         desc="지금 firing 중인 Prometheus 경보 수",
     )
@@ -713,7 +740,7 @@ def overview() -> Board:
     )
     b.table(
         "울리는 경보",
-        'ALERTS{alertstate="firing"}',
+        'ALERTS{alertname!="Watchdog",alertstate="firing"}',
         {"alertname": "경보", "severity": "심각도", "service": "서비스", "instance": "대상"},
         desc="해결되면 사라진다. 자세한 판단은 Slack #ai-모니터링",
     )
@@ -1172,7 +1199,7 @@ def ai() -> Board:
     )
     b.table(
         "지금 울리는 경보",
-        'ALERTS{alertstate="firing"}',
+        'ALERTS{alertname!="Watchdog",alertstate="firing"}',
         {"alertname": "경보", "severity": "심각도", "service": "서비스", "connector": "커넥터"},
         w=24,
         h=6,
@@ -1209,7 +1236,7 @@ CONTAINERS = CT_NAME.format(
 )  # 컨테이너 수 (svc 라벨)
 # 관제 현황판은 pending(조건은 맞았고 for: 대기 중)도 센다 — 확정(firing)을 기다리지 않고 화면이 바로 바뀌게
 ALERT_SVC = (  # 경보의 대상 이름을 svc 라벨로 (service → name → 컨테이너 라벨 순)
-    'label_replace(label_replace(label_replace(ALERTS{{alertstate=~"firing|pending",severity="{sev}"}}, '
+    'label_replace(label_replace(label_replace(ALERTS{{alertname!="Watchdog",alertstate=~"firing|pending",severity="{sev}"}}, '
     '"svc", "$1", "container_label_com_docker_swarm_service_name", "(.+)"), '
     '"svc", "$1", "name", "(.+)"), "svc", "$1", "service", "(.+)")'
 )
@@ -1234,9 +1261,9 @@ def noc() -> Board:
     b.stat(
         "",
         # 경보 규칙(for: 를 기다림) + ai-monitor 자동 점검(15초 · 바로) + 처리 중 장애 — 셋 중 가장 나쁜 쪽
-        '((count(ALERTS{alertstate=~"firing|pending",severity="critical"}) or vector(0))'
+        '((count(ALERTS{alertname!="Watchdog",alertstate=~"firing|pending",severity="critical"}) or vector(0))'
         " + (max(ai_monitor_watch_level) == bool 2 or vector(0))) * 1000"
-        ' + (count(ALERTS{alertstate=~"firing|pending"}) or vector(0))'
+        ' + (count(ALERTS{alertname!="Watchdog",alertstate=~"firing|pending"}) or vector(0))'
         " + (max(ai_monitor_watch_level) == bool 1 or vector(0))"
         " + (max(ai_monitor_incidents_open) or vector(0))",
         thresholds=[(None, "blue"), (1, "orange"), (1000, "red")],
@@ -1351,9 +1378,12 @@ def noc() -> Board:
         "대상 상태",
         [
             ("count(up == 1) or vector(0)", "정상"),
-            ('count(ALERTS{alertstate=~"firing|pending",severity="warning"}) or vector(0)', "경고"),
             (
-                'count(ALERTS{alertstate=~"firing|pending",severity="critical"}) or vector(0)',
+                'count(ALERTS{alertname!="Watchdog",alertstate=~"firing|pending",severity="warning"}) or vector(0)',
+                "경고",
+            ),
+            (
+                'count(ALERTS{alertname!="Watchdog",alertstate=~"firing|pending",severity="critical"}) or vector(0)',
                 "장애",
             ),
             ("count(up == 0) or vector(0)", "응답 없음"),
@@ -1372,12 +1402,12 @@ def noc() -> Board:
             "targets": [
                 {
                     "refId": "A",
-                    "expr": 'count(count_over_time(ALERTS{alertstate="firing",severity="warning"}[1d])) or vector(0)',
+                    "expr": 'count(count_over_time(ALERTS{alertname!="Watchdog",alertstate="firing",severity="warning"}[1d])) or vector(0)',
                     "legendFormat": "경고",
                 },
                 {
                     "refId": "B",
-                    "expr": 'count(count_over_time(ALERTS{alertstate="firing",severity="critical"}[1d])) or vector(0)',
+                    "expr": 'count(count_over_time(ALERTS{alertname!="Watchdog",alertstate="firing",severity="critical"}[1d])) or vector(0)',
                     "legendFormat": "장애",
                 },
                 {
@@ -2109,9 +2139,127 @@ def databases() -> Board:
     return b
 
 
+# ── 08 서비스 수준 (SLO) ─────────────────────────────────────────────
+
+REQ = 'http_requests_total{job="backend", handler!~"/metrics|/api/health"}'
+ERR = 'http_requests_total{job="backend", status=~"5..", handler!~"/metrics|/api/health"}'
+FAST = 'http_request_duration_seconds_bucket{job="backend", le=~"1|1\\\\.0", handler!~"/metrics|/api/health"}'
+CNT = 'http_request_duration_seconds_count{job="backend", handler!~"/metrics|/api/health"}'
+
+
+def slo() -> Board:
+    b = Board(
+        "gamenuri-slo",
+        "08 서비스 수준 (SLO)",
+        "사용자 기준: 요청이 성공하는가(가용성 99.5%) · 빠른가(95% 가 1초 안). 남은 오류 예산과 소진 속도.",
+        ["slo"],
+    )
+    b.text(
+        "**SLO(서비스 수준 목표)** — CPU · 메모리가 아니라 *사용자가 겪는 것*으로 판단한다. "
+        "**가용성**: 백엔드 요청의 **99.5%** 가 5xx 가 아니다 → 실패해도 되는 몫(**오류 예산**)은 0.5%. "
+        "**지연**: 요청의 **95%** 가 **1초** 안에 끝난다. "
+        "경보는 예산을 *얼마나 빨리 태우나*(소진율)로 울린다 — 1 이면 딱 맞는 속도, "
+        "**14.4** 넘으면 이틀이면 다 쓰는 속도(🚨 바로 대응), **6** 넘으면 5일(⚠️ 근무 시간 대응). "
+        "기간은 최근 7일 (헬스 체크 · /metrics 요청은 뺌).",
+        h=3,
+    )
+    b.row("최근 7일")
+    b.stat(
+        "가용성 (목표 99.5%)",
+        f"1 - sum(increase({ERR}[7d])) / sum(increase({REQ}[7d]))",
+        unit="percentunit",
+        decimals=3,
+        thresholds=[(None, "red"), (0.995, "green")],
+        w=6,
+    )
+    b.stat(
+        "남은 오류 예산",
+        f"1 - (sum(increase({ERR}[7d])) / sum(increase({REQ}[7d]))) / 0.005",
+        unit="percentunit",
+        decimals=1,
+        thresholds=[(None, "red"), (0.25, "orange"), (0.5, "green")],
+        desc="0.5% 실패 허용 중 아직 안 쓴 몫. 0% 밑이면 목표를 못 지킨 것 — 새 기능보다 안정화 먼저",
+        w=6,
+    )
+    b.stat(
+        "1초 안 응답 (목표 95%)",
+        f"sum(increase({FAST}[7d])) / sum(increase({CNT}[7d]))",
+        unit="percentunit",
+        decimals=2,
+        thresholds=[(None, "red"), (0.95, "green")],
+        w=6,
+    )
+    b.stat(
+        "남은 지연 예산",
+        f"1 - (1 - sum(increase({FAST}[7d])) / sum(increase({CNT}[7d]))) / 0.05",
+        unit="percentunit",
+        decimals=1,
+        thresholds=[(None, "red"), (0.25, "orange"), (0.5, "green")],
+        w=6,
+    )
+    b.row("소진율 — 예산을 몇 배 속도로 쓰고 있나 (1 = 7일에 딱 맞게)")
+    burn_t = [(None, "green"), (6, "orange"), (14.4, "red")]
+    b.series(
+        "가용성 소진율",
+        [
+            ("slo:errors:ratio_rate5m / 0.005", "5분"),
+            ("slo:errors:ratio_rate1h / 0.005", "1시간"),
+            ("slo:errors:ratio_rate6h / 0.005", "6시간"),
+        ],
+        thresholds=burn_t,
+        desc="1시간 · 5분이 둘 다 14.4 넘으면 🚨 SLOAvailabilityBurnFast, 6시간 · 30분이 6 넘으면 ⚠️ Slow",
+        w=12,
+    )
+    b.series(
+        "지연 소진율",
+        [
+            ("slo:slow:ratio_rate5m / 0.05", "5분"),
+            ("slo:slow:ratio_rate1h / 0.05", "1시간"),
+            ("slo:slow:ratio_rate6h / 0.05", "6시간"),
+        ],
+        thresholds=burn_t,
+        w=12,
+    )
+    b.row("서비스별 (최근 24시간)")
+    b.table(
+        "서비스별 가용성",
+        f"1 - sum by (service) (increase({ERR}[24h])) / sum by (service) (increase({REQ}[24h]))",
+        {"service": "서비스"},
+        value_name="가용성",
+        unit="percentunit",
+        w=8,
+    )
+    b.table(
+        "서비스별 1초 안 응답",
+        f"sum by (service) (increase({FAST}[24h])) / sum by (service) (increase({CNT}[24h]))",
+        {"service": "서비스"},
+        value_name="1초 안",
+        unit="percentunit",
+        w=8,
+    )
+    b.table(
+        "서비스별 요청 수",
+        f"sum by (service) (increase({REQ}[24h]))",
+        {"service": "서비스"},
+        value_name="요청",
+        w=8,
+    )
+    b.series(
+        "초당 요청 · 오류",
+        [("slo:requests:rate5m", "전체 요청/초"), (f"sum(rate({ERR}[5m]))", "5xx/초")],
+        "reqps",
+        desc="세로선 = 배포 · 재시작. 오류가 배포 직후에 늘면 그 배포부터 의심",
+        w=24,
+        h=6,
+    )
+    return b
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    for i, build in enumerate((noc, overview, pipeline, nodes, ai, logs_board, web, databases)):
+    for i, build in enumerate(
+        (noc, overview, pipeline, nodes, ai, logs_board, web, databases, slo)
+    ):
         board = build()
         path = OUT / f"0{i}-{board.uid.removeprefix('gamenuri-')}.json"
         path.write_text(

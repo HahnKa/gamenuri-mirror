@@ -301,3 +301,68 @@ groups:
         annotations:
           summary: "{{ $labels.service }} 실행 중 컨테이너가 {{ $value }}개 모자람"
           description: "docker service ps gamenuri_{{ $labels.service }} --no-trunc (노드 자원 · placement 제약 · 이미지 pull 실패)"
+
+  # 감시 시스템 자체 감시 — 늘 울린다. Alertmanager 가 1분마다 ai-monitor /heartbeat 로 보내고,
+  # 끊기면(Prometheus · Alertmanager 가 죽음) ai-monitor 가 Slack 에 직접 알린다. 관제 화면 집계에서는 뺀다.
+  - name: meta
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels: {severity: none}
+        annotations:
+          summary: "감시 시스템 심장 박동 (늘 울림 — 정상)"
+
+  # SLO — 사용자 기준 서비스 수준 (08 서비스 수준 대시보드)
+  #   가용성: 백엔드 요청의 99.5% 가 5xx 가 아니다 (오류 예산 0.5%)
+  #   지연:   백엔드 요청의 95% 가 1초 안에 끝난다 (예산 5%)
+  #   경보는 '예산을 얼마나 빨리 태우나'(소진율)로 — 짧은 창 · 긴 창이 둘 다 넘을 때만 (Google SRE 방식)
+  - name: slo
+    rules:
+      - record: slo:requests:rate5m
+        expr: sum(rate(http_requests_total{job="backend", handler!~"/metrics|/api/health"}[5m]))
+      - record: slo:errors:ratio_rate5m
+        expr: sum(rate(http_requests_total{job="backend", status=~"5..", handler!~"/metrics|/api/health"}[5m])) / slo:requests:rate5m
+      - record: slo:errors:ratio_rate30m
+        expr: sum(rate(http_requests_total{job="backend", status=~"5..", handler!~"/metrics|/api/health"}[30m])) / sum(rate(http_requests_total{job="backend", handler!~"/metrics|/api/health"}[30m]))
+      - record: slo:errors:ratio_rate1h
+        expr: sum(rate(http_requests_total{job="backend", status=~"5..", handler!~"/metrics|/api/health"}[1h])) / sum(rate(http_requests_total{job="backend", handler!~"/metrics|/api/health"}[1h]))
+      - record: slo:errors:ratio_rate6h
+        expr: sum(rate(http_requests_total{job="backend", status=~"5..", handler!~"/metrics|/api/health"}[6h])) / sum(rate(http_requests_total{job="backend", handler!~"/metrics|/api/health"}[6h]))
+      - record: slo:slow:ratio_rate5m
+        expr: 1 - sum(rate(http_request_duration_seconds_bucket{job="backend", le=~"1|1\\.0", handler!~"/metrics|/api/health"}[5m])) / sum(rate(http_request_duration_seconds_count{job="backend", handler!~"/metrics|/api/health"}[5m]))
+      - record: slo:slow:ratio_rate30m
+        expr: 1 - sum(rate(http_request_duration_seconds_bucket{job="backend", le=~"1|1\\.0", handler!~"/metrics|/api/health"}[30m])) / sum(rate(http_request_duration_seconds_count{job="backend", handler!~"/metrics|/api/health"}[30m]))
+      - record: slo:slow:ratio_rate1h
+        expr: 1 - sum(rate(http_request_duration_seconds_bucket{job="backend", le=~"1|1\\.0", handler!~"/metrics|/api/health"}[1h])) / sum(rate(http_request_duration_seconds_count{job="backend", handler!~"/metrics|/api/health"}[1h]))
+      - record: slo:slow:ratio_rate6h
+        expr: 1 - sum(rate(http_request_duration_seconds_bucket{job="backend", le=~"1|1\\.0", handler!~"/metrics|/api/health"}[6h])) / sum(rate(http_request_duration_seconds_count{job="backend", handler!~"/metrics|/api/health"}[6h]))
+
+      - alert: SLOAvailabilityBurnFast       # 이 속도면 30일 예산을 이틀 만에 다 쓴다 → 바로 대응
+        expr: slo:errors:ratio_rate1h > 14.4 * 0.005 and slo:errors:ratio_rate5m > 14.4 * 0.005
+        for: 2m
+        labels: {severity: critical, service: backend}
+        annotations:
+          summary: "사용자 요청 오류율 {{ $value | humanizePercentage }} — 오류 예산을 14배 빠르게 소진 중"
+          description: "08 서비스 수준 → 어느 서비스인지, 03 · 05 에서 원인. 최근 배포(세로선)부터 의심"
+
+      - alert: SLOAvailabilityBurnSlow       # 이 속도면 5일 만에 다 쓴다 → 근무 시간에 대응
+        expr: slo:errors:ratio_rate6h > 6 * 0.005 and slo:errors:ratio_rate30m > 6 * 0.005
+        for: 15m
+        labels: {severity: warning, service: backend}
+        annotations:
+          summary: "사용자 요청 오류율 {{ $value | humanizePercentage }} (6시간) — 오류 예산을 6배 빠르게 소진 중"
+
+      - alert: SLOLatencyBurnFast
+        expr: slo:slow:ratio_rate1h > 14.4 * 0.05 and slo:slow:ratio_rate5m > 14.4 * 0.05
+        for: 2m
+        labels: {severity: critical, service: backend}
+        annotations:
+          summary: "1초 넘는 요청 {{ $value | humanizePercentage }} — 지연 예산을 14배 빠르게 소진 중"
+          description: "DB 연결 수 · Valkey 적중률(07) · CPU(03) 확인"
+
+      - alert: SLOLatencyBurnSlow
+        expr: slo:slow:ratio_rate6h > 6 * 0.05 and slo:slow:ratio_rate30m > 6 * 0.05
+        for: 15m
+        labels: {severity: warning, service: backend}
+        annotations:
+          summary: "1초 넘는 요청 {{ $value | humanizePercentage }} (6시간) — 지연 예산을 6배 빠르게 소진 중"

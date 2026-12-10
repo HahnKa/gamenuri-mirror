@@ -1106,6 +1106,8 @@
       "AI_COOLDOWN_MIN": 30
       "DAILY_REPORT_HOUR_KST": 9
       "LOKI_URL": "http://loki:3100"
+      "RUNBOOK_BASE_URL": "${RUNBOOK_BASE_URL:-}"
+      "ALERTMANAGER_URL": "http://alertmanager:9093"
       "AI_MONITOR_DATA_DIR": "/state"
       "KAFKA_CONNECT_URL": "http://kafka-connect:8083"
       "ACTION_MODE": "${AI_ACTION_MODE:-off}"
@@ -1175,6 +1177,8 @@
       "target": "/etc/grafana/dashboards/06-web.json"
     - "source": "gdash_07"
       "target": "/etc/grafana/dashboards/07-db.json"
+    - "source": "gdash_08"
+      "target": "/etc/grafana/dashboards/08-slo.json"
     "volumes":
     - "grafana-data:/var/lib/grafana"
     "logging": *id001
@@ -1581,6 +1585,9 @@
   "gdash_07":
     "name": "gamenuri_gdash07_${CFG_MON}"
     "file": "../config/grafana/dashboards/07-db.json"
+  "gdash_08":
+    "name": "gamenuri_gdash08_${CFG_MON}"
+    "file": "../config/grafana/dashboards/08-slo.json"
   "loki_yml":
     "name": "gamenuri_loki_${CFG_MON}"
     "file": "../config/loki/loki.yml"

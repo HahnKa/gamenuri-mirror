@@ -342,17 +342,20 @@ services:
       MYSQLD_EXPORTER_PASSWORD: ${DB_ROOT_PASSWORD:-root_dev}   # dev 전용 (운영은 exporter 계정 · secret)
     depends_on: [mariadb]
     profiles: [monitoring]
+    networks: [dev]                             # 다른 서비스와 같은 망 (빠지면 default 망에 따로 떠서 서로 못 찾음)
     restart: unless-stopped
 
   valkey-exporter:
     image: oliver006/redis_exporter:v1.67.0-alpine
     command: ["--redis.addr=redis://valkey:6379"]
     profiles: [monitoring]
+    networks: [dev]                             # 다른 서비스와 같은 망 (빠지면 default 망에 따로 떠서 서로 못 찾음)
     restart: unless-stopped
 
   pushgateway:                                  # 백업 같은 1회성 작업의 결과 지표
     image: prom/pushgateway:v1.11.0
     profiles: [monitoring]
+    networks: [dev]                             # 다른 서비스와 같은 망 (빠지면 default 망에 따로 떠서 서로 못 찾음)
     restart: unless-stopped
 
   mongodb-exporter:                             # mongo 와 같은 프로필일 때만
@@ -361,12 +364,14 @@ services:
     environment:
       MONGODB_URI: mongodb://mongo:27017/?directConnection=true
     profiles: [pipeline, reviews]
+    networks: [dev]                             # 다른 서비스와 같은 망 (빠지면 default 망에 따로 떠서 서로 못 찾음)
     restart: unless-stopped
 
   elasticsearch-exporter:                       # elasticsearch 와 같은 프로필일 때만
     image: prometheuscommunity/elasticsearch-exporter:v1.9.0
     command: ["--es.uri=http://elasticsearch:9200", "--es.indices"]
     profiles: [search, reviews]
+    networks: [dev]                             # 다른 서비스와 같은 망 (빠지면 default 망에 따로 떠서 서로 못 찾음)
     restart: unless-stopped
 
   cadvisor:                                     # 컨테이너별 메모리 · CPU · OOM (운영 stack 의 cadvisor 와 같은 지표)

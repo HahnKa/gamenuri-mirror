@@ -1098,6 +1098,12 @@
    "type": "link",
    "url": "/d/gamenuri-web",
    "icon": "dashboard"
+  },
+  {
+   "title": "07 데이터베이스",
+   "type": "link",
+   "url": "/d/gamenuri-db",
+   "icon": "dashboard"
   }
  ],
  "annotations": {

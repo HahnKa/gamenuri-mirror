@@ -558,6 +558,7 @@ LINKS = [
     ("gamenuri-ai", "04 AI 모니터링"),
     ("gamenuri-logs", "05 로그 · 에러"),
     ("gamenuri-web", "06 웹 접속 로그"),
+    ("gamenuri-db", "07 데이터베이스"),
 ]
 RED = [(None, "green"), (0.8, "orange"), (0.9, "red")]
 CPU_T = [(None, "green"), (0.75, "orange"), (0.9, "red")]
@@ -707,6 +708,31 @@ def overview() -> Board:
         h=7,
         value_name="상태 (1=정상, 0=내려감)",
     )
+    b.row("사용자 입구 — 밖에서 본 HTTPS (게이트웨이 HAProxy)")
+    b.stat(
+        "입구 응답",
+        'min(probe_success{job="blackbox-https"})',
+        mappings=[{"type": "value", "options": {"0": {"text": "실패"}, "1": {"text": "정상"}}}],
+        thresholds=[(None, "red"), (1, "green")],
+        desc="게이트웨이 2대에 도메인 이름으로 HTTPS 접속해 본 결과 (blackbox-exporter). 하나라도 실패면 실패",
+        w=6,
+    )
+    b.stat(
+        "인증서 남은 날",
+        'min(probe_ssl_earliest_cert_expiry{job="blackbox-https"} - time()) / 86400',
+        unit="d",
+        decimals=0,
+        thresholds=[(None, "red"), (3, "orange"), (14, "green")],
+        desc="14일 미만 경고 · 3일 미만 위험 (certbot 갱신 후 HAProxy pem 교체)",
+        w=6,
+    )
+    b.series(
+        "입구 응답 시간",
+        [('probe_duration_seconds{job="blackbox-https"}', "{{instance}}")],
+        "s",
+        w=12,
+        h=4,
+    )
     return b
 
 
@@ -835,6 +861,28 @@ def pipeline() -> Board:
             ("count(mongodb_rs_members_health == 1)", "MongoDB 정상 멤버 수"),
         ],
         w=12,
+    )
+    b.row("수집기별 — 토픽에 새 데이터가 들어오고 있나")
+    b.table(
+        "raw 토픽 최근 24시간 유입 (메시지 수)",
+        'sum by (topic) (increase(kafka_topic_partition_current_offset{topic=~"raw\\\\..+"}[24h]))',
+        {"topic": "토픽"},
+        value_name="24시간 유입",
+        desc="0 이면 그 토픽을 채우는 수집기가 멈춘 것 (26시간 0 이면 RawTopicNoData 경보). "
+        "raw.price_history 는 주 1회(일요일)라 평일엔 0 이 정상",
+        w=8,
+    )
+    b.series(
+        "raw 토픽별 유입 (1시간)",
+        [
+            (
+                'sum by (topic) (increase(kafka_topic_partition_current_offset{topic=~"raw\\\\..+"}[1h]))',
+                "{{topic}}",
+            )
+        ],
+        bars=True,
+        stack=True,
+        w=16,
     )
     return b
 
@@ -976,6 +1024,27 @@ def nodes() -> Board:
         ],
         "bytes",
         w=24,
+    )
+    b.row("서비스 복제 수 — 떠 있어야 할 개수 vs 실행 중 (Swarm)")
+    b.table(
+        "모자란 서비스",
+        "gamenuri:service_replicas_expected - on (service) ("
+        'count by (service) (label_replace(time() - container_last_seen{container_label_com_docker_swarm_service_name=~"gamenuri_.+"} < 60,'
+        ' "service", "$1", "container_label_com_docker_swarm_service_name", "gamenuri_(.+)"))'
+        " or gamenuri:service_replicas_expected * 0) > 0",
+        {"service": "서비스"},
+        value_name="모자란 개수",
+        desc="docker-stack.yml 의 replicas 보다 적게 떠 있는 서비스 (없으면 '없음'). "
+        "global · 1회성 작업은 제외. 기준값은 gen_replicas.py 가 만든 규칙",
+        w=12,
+    )
+    b.table(
+        "서비스별 실행 중 컨테이너",
+        'count by (service) (label_replace(time() - container_last_seen{container_label_com_docker_swarm_service_name=~"gamenuri_.+"} < 60,'
+        ' "service", "$1", "container_label_com_docker_swarm_service_name", "gamenuri_(.+)"))',
+        {"service": "서비스"},
+        value_name="실행 중",
+        w=12,
     )
     return b
 
@@ -1679,9 +1748,287 @@ def web() -> Board:
     return b
 
 
+# ── 07 데이터베이스 ──────────────────────────────────────────────────
+
+UPDOWN = [{"type": "value", "options": {"0": {"text": "멈춤"}, "1": {"text": "동작 중"}}}]
+ES_COLOR = [
+    {
+        "type": "value",
+        "options": {
+            "0": {"text": "green 정상", "color": "green"},
+            "1": {"text": "yellow 복제본 부족", "color": "orange"},
+            "2": {"text": "red 데이터 일부 못 읽음", "color": "red"},
+        },
+    }
+]
+
+
+def databases() -> Board:
+    b = Board(
+        "gamenuri-db",
+        "07 데이터베이스",
+        "MariaDB · MongoDB · Elasticsearch · Valkey · 백업. 저장소가 살아 있는지, 느려지거나 차오르지 않는지, "
+        "백업이 실제로 되고 있는지.",
+        ["databases"],
+    )
+    b.text(
+        "**데이터가 머무는 곳** — 정제값(가격 · 게임 · 사용자)은 **MariaDB**, 원본 JSON · 리뷰는 **MongoDB**, "
+        "검색은 **Elasticsearch**(Monstache 가 MongoDB 에서 옮김), 세션 · 캐시는 **Valkey**. "
+        "매일 03시 **백업**이 MariaDB · MongoDB 를 덤프한다. 각 숫자에 마우스를 올리면 설명.",
+        h=2,
+    )
+    b.row("지금 상태")
+    b.stat(
+        "MariaDB 동작",
+        "sum(mysql_up)",
+        decimals=0,
+        thresholds=[(None, "red"), (1, "orange"), (2, "green")],
+        desc="운영: Primary + Replica = 2 · 개발: 1",
+        w=4,
+    )
+    b.stat(
+        "MongoDB 정상 멤버",
+        "count(mongodb_rs_members_health == 1) or max(mongodb_up)",
+        decimals=0,
+        thresholds=[(None, "red"), (1, "orange"), (3, "green")],
+        desc="rs0 복제 세트 중 정상인 멤버 수 (운영 3 · 개발 1). 2대면 쓰기는 계속된다",
+        w=4,
+    )
+    b.stat(
+        "Elasticsearch",
+        'max(elasticsearch_cluster_health_status{color="yellow"})'
+        ' + 2 * max(elasticsearch_cluster_health_status{color="red"})',
+        mappings=ES_COLOR,
+        thresholds=[(None, "green"), (1, "orange"), (2, "red")],
+        desc="green 정상 · yellow 복제본이 다른 노드에 없음(단일 노드면 정상) · red 일부 샤드를 못 읽음",
+        w=4,
+    )
+    b.stat(
+        "Valkey (캐시)",
+        "max(redis_up)",
+        mappings=UPDOWN,
+        thresholds=[(None, "red"), (1, "green")],
+        w=4,
+    )
+    b.stat(
+        "마지막 백업 성공",
+        "(time() - max(gamenuri_backup_last_success_timestamp_seconds)) / 3600",
+        unit="h",
+        decimals=1,
+        thresholds=[(None, "green"), (26, "red")],
+        desc="몇 시간 전에 성공했나. 매일 03시라 26시간 넘으면 빠진 것 (BackupStale 경보)",
+        w=4,
+    )
+    b.stat(
+        "마지막 백업 결과",
+        "max(gamenuri_backup_last_run_success)",
+        mappings=[{"type": "value", "options": {"0": {"text": "실패"}, "1": {"text": "성공"}}}],
+        thresholds=[(None, "red"), (1, "green")],
+        desc="실패면 backup 서비스 로그 확인: docker service logs gamenuri_backup",
+        w=4,
+    )
+
+    b.row("MariaDB — 가격 · 게임 · 사용자 (정제값)")
+    b.series("초당 쿼리", [("rate(mysql_global_status_queries[1m])", "{{instance}}")], "reqps", w=8)
+    b.series(
+        "연결 수 / 최대",
+        [
+            (
+                "mysql_global_status_threads_connected / mysql_global_variables_max_connections",
+                "{{instance}}",
+            )
+        ],
+        "percentunit",
+        thresholds=RED,
+        desc="80% 넘으면 새 연결이 곧 거절된다 (MariaDBConnectionsHigh)",
+        w=8,
+    )
+    b.series(
+        "Replica 지연 (초)",
+        [("mysql_slave_status_seconds_behind_master", "{{instance}}")],
+        "s",
+        thresholds=[(None, "green"), (60, "red")],
+        desc="Replica 가 Primary 보다 몇 초 늦나. 60초 넘게 5분이면 경보",
+        w=8,
+    )
+    b.series(
+        "느린 쿼리 (분당)",
+        [("rate(mysql_global_status_slow_queries[5m]) * 60", "{{instance}}")],
+        w=8,
+    )
+    b.series(
+        "버퍼 풀 적중률",
+        [
+            (
+                "1 - rate(mysql_global_status_innodb_buffer_pool_reads[5m])"
+                " / rate(mysql_global_status_innodb_buffer_pool_read_requests[5m])",
+                "{{instance}}",
+            )
+        ],
+        "percentunit",
+        desc="메모리에서 바로 읽은 비율. 95% 밑이면 디스크를 많이 읽는다 (innodb_buffer_pool_size 검토)",
+        w=8,
+    )
+    b.series(
+        "명령별 (초당)",
+        [
+            (
+                'sum by (command) (rate(mysql_global_status_commands_total{command=~"select|insert|update|delete"}[1m]))',
+                "{{command}}",
+            )
+        ],
+        "reqps",
+        stack=True,
+        w=8,
+    )
+
+    b.row("MongoDB — 원본 JSON · 리뷰")
+    b.series(
+        "작업 (초당)",
+        [("sum by (type) (rate(mongodb_op_counters_total[1m]))", "{{type}}")],
+        "reqps",
+        stack=True,
+        w=8,
+    )
+    b.series(
+        "연결 수",
+        [('sum by (instance) (mongodb_connections{state="current"})', "{{instance}}")],
+        w=8,
+    )
+    b.series(
+        "복제 지연 (초)",
+        [("mongodb_mongod_replset_member_replication_lag", "{{name}}")],
+        "s",
+        thresholds=[(None, "green"), (30, "red")],
+        desc="Secondary 가 Primary 보다 몇 초 늦나 (백업은 Secondary 에서 읽는다)",
+        w=8,
+    )
+
+    b.row("Elasticsearch — 검색")
+    b.series(
+        "검색 · 색인 (초당)",
+        [
+            ("sum(rate(elasticsearch_indices_search_query_total[1m]))", "검색"),
+            ("sum(rate(elasticsearch_indices_indexing_index_total[1m]))", "색인(쓰기)"),
+        ],
+        "reqps",
+        w=8,
+    )
+    b.series(
+        "JVM 힙 사용률",
+        [
+            (
+                'max by (name) (elasticsearch_jvm_memory_used_bytes{area="heap"}'
+                ' / elasticsearch_jvm_memory_max_bytes{area="heap"})',
+                "{{name}}",
+            )
+        ],
+        "percentunit",
+        thresholds=RED,
+        desc="90% 넘게 5분이면 GC 가 잦아 검색이 느려진다 (ElasticsearchHeapHigh)",
+        w=8,
+    )
+    b.series(
+        "디스크 사용률",
+        [
+            (
+                "max by (name) (1 - elasticsearch_filesystem_data_available_bytes"
+                " / elasticsearch_filesystem_data_size_bytes)",
+                "{{name}}",
+            )
+        ],
+        "percentunit",
+        thresholds=[(None, "green"), (0.85, "orange"), (0.9, "red")],
+        desc="85% 에서 ES 가 새 샤드를 안 받고, 95% 에서 색인을 막는다 (읽기 전용)",
+        w=8,
+    )
+    b.table(
+        "인덱스별 문서 수 · 크기",
+        'sum by (index) (elasticsearch_indices_docs_primary{index!~"\\\\..*"})',
+        {"index": "인덱스"},
+        value_name="문서 수",
+        desc="games = 검색용 게임 (Monstache 가 MongoDB 에서 동기화), reviews = 리뷰 키워드. 숫자가 멈추면 동기화 확인",
+        w=12,
+    )
+    b.series(
+        "인덱스 크기",
+        [
+            (
+                'sum by (index) (elasticsearch_indices_store_size_bytes_primary{index!~"\\\\..*"})',
+                "{{index}}",
+            )
+        ],
+        "bytes",
+        w=12,
+    )
+    b.series(
+        "MongoDB 게임 수 vs 검색(ES) 문서 수 — Monstache 동기화",
+        [
+            (
+                'max(mongodb_collstats_storageStats_count{database="gamenuri_raw", collection="games"})',
+                "MongoDB games",
+            ),
+            ('max(elasticsearch_indices_docs_primary{index="games"})', "ES games"),
+        ],
+        desc="두 선이 붙어 있어야 정상. 벌어지면(100개 넘게 15분) Monstache 가 밀린 것 (MonstacheSyncGap)",
+        w=24,
+        h=6,
+    )
+
+    b.row("Valkey — 세션 · 캐시")
+    b.series(
+        "메모리 / 한도",
+        [("redis_memory_used_bytes / (redis_memory_max_bytes > 0)", "사용률")],
+        "percentunit",
+        thresholds=RED,
+        desc="한도(256MB)에 차면 오래 안 쓴 키부터 지운다 (allkeys-lru) — 지워지는 양은 오른쪽",
+        w=8,
+    )
+    b.series(
+        "캐시 적중률",
+        [
+            (
+                "rate(redis_keyspace_hits_total[5m])"
+                " / (rate(redis_keyspace_hits_total[5m]) + rate(redis_keyspace_misses_total[5m]))",
+                "적중률",
+            )
+        ],
+        "percentunit",
+        desc="요청한 키가 캐시에 있던 비율. 낮으면 DB 로 가는 요청이 많다",
+        w=8,
+    )
+    b.series(
+        "명령 · 연결 · 지워진 키",
+        [
+            ("rate(redis_commands_processed_total[1m])", "명령/초"),
+            ("redis_connected_clients", "연결 수"),
+            ("rate(redis_evicted_keys_total[5m]) * 60", "지워진 키/분"),
+        ],
+        w=8,
+    )
+
+    b.row("백업 (매일 03시 · MariaDB + MongoDB 덤프)")
+    b.series(
+        "백업 파일 크기",
+        [("max by (target) (gamenuri_backup_size_bytes)", "{{target}}")],
+        "bytes",
+        bars=True,
+        desc="날마다 비슷해야 정상. 갑자기 작아지면 덤프가 덜 된 것",
+        w=12,
+    )
+    b.series(
+        "백업에 걸린 시간",
+        [("max(gamenuri_backup_last_run_duration_seconds)", "초")],
+        "s",
+        bars=True,
+        w=12,
+    )
+    return b
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    for i, build in enumerate((noc, overview, pipeline, nodes, ai, logs_board, web)):
+    for i, build in enumerate((noc, overview, pipeline, nodes, ai, logs_board, web, databases)):
         board = build()
         path = OUT / f"0{i}-{board.uid.removeprefix('gamenuri-')}.json"
         path.write_text(

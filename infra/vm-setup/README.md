@@ -35,6 +35,19 @@
    haproxy · keepalived 를 올린 뒤에는 `--with-haproxy` 로 다시 실행한다.
 7. 통신 확인은 워크북 4번 표를 따른다.
 
+## 구축 후 공통 작업 (12/13 적용, Swarm 노드 9대)
+VM을 만든 뒤 Swarm에 가입하기 전에 한다. 스크립트는 손으로 실행한 명령과 같은 내용이며, 파일 자체를 실행해 본 것은 아니다(`bash -n` 문법 검사만). 기본은 화면 출력, `--apply`로 적용.
+
+| 순서 | 스크립트 | 하는 일 |
+|---|---|---|
+| 1 | `prepare-access.sh` | `/etc/hosts`(harbor·git → devops), Harbor 인증서를 Docker·OS에 등록, 팀원 계정 4개(junyoung·hahnka·namguk·skxorud, sudo+docker 그룹). 계정 비밀번호는 실행 중 직접 입력 |
+| 2 | `install-docker-ce.sh` | Docker를 공식 `docker-ce` 29.10.1로 통일하고 버전 고정(`apt-mark hold`). Ubuntu의 `docker.io`와 `docker-compose-v2`는 제거 |
+
+- 대상: mgr1~3, app1~2, data1~3, mon1. **devops는 제외**(Harbor가 멈춘다), node0은 Compose용이라 별도.
+- `prepare-access.sh`는 `/tmp/harbor.crt`가 먼저 있어야 한다. devops의 `harbor.crt`를 `scp`로 가져온다.
+- 12/13 결과: 전 VM에서 Harbor https 200, 팀원 계정 4개, Docker 29.10.1. PC A의 4대(mgr3·app2·data3·mon1)는 `docker.io` 29.1.3에서 교체했다.
+- 계정은 지금 비밀번호 로그인이다. 키 로그인 전환과 방화벽은 배포가 성공한 뒤 김남국과 정한다.
+
 ## 알려진 한계
 - Ubuntu 26.04에서는 아직 실행해 보지 않았다. 템플릿 VM에서 화면 출력을 먼저 확인하고, `--apply` 뒤 SSH 접속을 확인한다.
 - `gateway-nat-firewall.sh`는 임시 규칙이다. 재부팅 뒤 유지(저장)와 Docker 설치 뒤의 `DOCKER-USER` 규칙은 남국의 정식 스크립트에서 한다.

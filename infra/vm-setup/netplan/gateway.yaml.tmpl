@@ -1,0 +1,21 @@
+# 게이트웨이 (gw-a · gw-b)
+# apply-identity.sh 가 아래 자리표시자(앞뒤에 @@ 가 붙은 이름)를 채워서 /etc/netplan/60-gamenuri.yaml 로 만든다.
+# 어댑터 1(enp0s3) = 브리지(강의실 LAN), 어댑터 2(enp0s8) = host-only(내부망).
+# VIP(.243 · .244)는 keepalived 가 붙이므로 여기에 쓰지 않는다.
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses: [@@LAN_IP@@/@@LAN_PREFIX@@]
+      routes:
+        - to: default
+          via: @@LAN_ROUTER@@
+        - to: @@PEER_NET@@
+          via: @@PEER_LAN_IP@@
+      nameservers:
+        addresses: [@@DNS_1@@, @@DNS_2@@]
+    enp0s8:
+      dhcp4: false
+      addresses: [@@IP@@/@@INT_PREFIX@@]

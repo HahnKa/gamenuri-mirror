@@ -1,0 +1,15 @@
+# 템플릿 VM 을 만드는 동안만 쓰는 netplan 예시 (복제본에는 쓰지 않는다).
+#   어댑터 1(enp0s3) = host-only : PC 에서 SSH 로 접속하는 길
+#   어댑터 2(enp0s8) = NAT       : 설치용 인터넷 (설치가 끝나면 VirtualBox 에서 제거)
+# 어댑터 2 를 제거한 뒤에도 부팅이 길어지지 않도록 optional: true 를 둔다.
+# 빌드용 주소 192.168.56.100 은 PC-A(.0/25) 기준. PC-B 에서 만들면 192.168.56.200/25 처럼 .128/25 안의 빈 주소를 쓴다.
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses: [192.168.56.100/25]
+    enp0s8:
+      dhcp4: true
+      optional: true

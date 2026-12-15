@@ -63,12 +63,21 @@ s TAG sha-a33492f
 s ES_VERSION 8.19.26
 s KAFKA_CLUSTER_ID "$(python3 -c 'import uuid,base64;print(base64.urlsafe_b64encode(uuid.uuid4().bytes).decode().rstrip("="))')"
 s PUBLIC_BASE_URL http://192.168.0.244:8081
+s AI_MODEL gemini-3.5-flash-lite                  # AI Studio 모델 목록의 이름
 s COOKIE_SECURE false                             # HTTPS 가 없어서. HAProxy 를 붙이면 true
 s MONGO_EXPORTER_URI "$(sudo cat .secrets-compose/mongo_exporter_uri)"
 grep -E '^[A-Z_]+=$' .env.compose | cut -d= -f1   # 빈 항목 이름만 (값은 출력하지 않는다)
 ```
 - 12/14 에 비어 있던 것: `GOOGLE_CLIENT_ID`(구글 로그인) · `TWITCH_CLIENT_ID`(IGDB 수집) · `SMTP_USER`(메일). 비어 있으면 그 기능만 안 되고 나머지는 뜬다.
 - 외부 API 키(Gemini · Steam 등)는 비밀 파일에 `local-dummy` 로 들어간다 → 수집기 · AI 만 실패한다.
+  챗봇을 쓰려면 Gemini 키를 직접 넣는다. 다시 `prepare-compose-secrets.py` 를 돌려도 있는 파일은 덮어쓰지 않는다.
+  ```bash
+  read -rsp 'Gemini API key: ' K; echo ${#K}      # 글자 수가 두 배면 두 번 붙여넣은 것
+  printf '%s' "$K" | sudo tee .secrets-compose/gemini_api_key >/dev/null; unset K
+  ```
+  띄운 뒤에 바꿨다면 `$C up -d --no-deps --force-recreate user-svc game-svc price-svc review-svc event-svc ai-monitor`
+  (`restart` 는 `.env.compose` 의 바뀐 값을 다시 읽지 않는다).
+- `.env.compose` 에서 값이 빈 줄 옆에 주석을 두지 않는다. 주석이 값으로 읽힌다 (12/15 `AI_MODEL` → Gemini 404).
 - `.env.compose` 는 비밀번호가 들어 있으니 `cat` 하지 않는다 (git 에는 `.gitignore` 로 안 올라간다).
 
 ### 2-4. Harbor 로그인 (pull 전용 로봇)
@@ -114,6 +123,13 @@ sudo COMPOSE=1 ./deploy/post-deploy.sh
 여러 번 실행해도 결과가 같다. 중간에 실패하면 다시 실행한다.
 
 ## 5. 확인
+
+챗봇(AI)은 `/api/health` 에 안 잡힌다. 질문 하나를 보내 `"source":"ai"` 인지 본다 (`cache` 도 정상).
+```bash
+curl -s -X POST http://192.168.0.244:8081/api/chat -H 'Content-Type: application/json' \
+  -d '{"message":"엘든 링 지금 사도 돼?"}'; echo
+```
+`data` · `none` 이면 `$C logs --since 5m game-svc | grep 챗봇` 의 상태 코드를 본다 (401 · 403 = 키, 404 = 모델 이름, 429 = 한도). 데이터를 넣기 전(7~9장)에는 `none` 이 정상이다.
 
 ```bash
 curl -s -o /dev/null -w "frontend1 %{http_code}\n" http://192.168.0.244:8081/    # 200

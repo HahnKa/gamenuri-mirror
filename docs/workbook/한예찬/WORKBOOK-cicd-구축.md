@@ -138,10 +138,21 @@ Gitea → 레포 `docker-project` → **설정 → Actions → Secrets**
 
 ## 5. main 필수 검사
 
-레포 → **설정 → 브랜치 → `main` 규칙 → 상태 검사 필수**에 아래 4개를 넣는다.
-`ci / test (pull_request)` · `ci / frontend-check (pull_request)` · `ci / syntax-check (pull_request)` · `ci / secret-scan (pull_request)` (12-15 `deploy.yml` → `ci.yml` 이름 변경 전에는 `deploy / …`)
+레포 → **설정 → 브랜치 → `main` 규칙 → 상태 검사 필수**에 아래 6개를 넣는다. (승인 1명 · 직접 push 금지도 같은 규칙에 있다)
 
-보호 규칙은 job 이름으로 찾으므로 이 job 이름은 바꾸지 않는다. `docker-check` · `build` 는 필수가 아니다.
+| 필수 검사 | 필수인 이유 |
+|---|---|
+| `ci / changes (pull_request)` | 어떤 검사를 돌릴지 정하는 잡. 실패하면 이 결과에 의존하는 검사가 건너뛰어져 검사 없이 머지될 수 있다 (12-17 추가) |
+| `ci / test (pull_request)` | Python lint · 포맷 · 시험이 깨진 코드를 머지 전에 막는다 |
+| `ci / frontend-check (pull_request)` | 코드만 바뀐 frontend PR 은 이 검사만 컴파일 오류를 잡는다 |
+| `ci / syntax-check (pull_request)` | 쉘 · YAML · JSON 오류는 머지 뒤 배포 · 설정 적용 때에야 드러난다 |
+| `ci / secret-scan (pull_request)` | 비밀 값은 한 번 머지되면 git 기록에 남아 키를 다시 발급해야 한다 |
+| `ci / docker-check (pull_request)` | Dockerfile · requirements 오류는 머지 뒤 main 의 `build` 에서야 드러난다 (12-17 추가) |
+
+대상 파일이 안 바뀐 잡은 건너뛰고 Gitea 에 success 로 보고되므로, 필수로 걸어도 다른 PR 은 막히지 않는다.
+`docker-check` 가 외부 다운로드 같은 일시 실패로 빨간색이면 그 잡을 다시 실행한다.
+
+보호 규칙은 job 이름으로 찾으므로 이 job 이름은 바꾸지 않는다 (12-15 `deploy.yml` → `ci.yml` 이름 변경 전에는 `deploy / …`). `build` 는 PR 에서 돌지 않으므로 필수에 넣지 않는다.
 
 ## 6. PR 검사 확인
 

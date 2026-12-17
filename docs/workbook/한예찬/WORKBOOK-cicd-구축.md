@@ -138,10 +138,11 @@ Gitea → 레포 `docker-project` → **설정 → Actions → Secrets**
 
 ## 5. main 필수 검사
 
-레포 → **설정 → 브랜치 → `main` 규칙 → 상태 검사 필수**에 아래 5개를 넣는다. (승인 1명 · 직접 push 금지도 같은 규칙에 있다)
+레포 → **설정 → 브랜치 → `main` 규칙 → 상태 검사 필수**에 아래 6개를 넣는다. (승인 1명 · 직접 push 금지도 같은 규칙에 있다)
 
 | 필수 검사 | 필수인 이유 |
 |---|---|
+| `ci / changes (pull_request)` | 어떤 검사를 돌릴지 정하는 잡. 실패하면 이 결과에 의존하는 검사가 건너뛰어져 검사 없이 머지될 수 있다 (12-17 추가) |
 | `ci / test (pull_request)` | Python lint · 포맷 · 시험이 깨진 코드를 머지 전에 막는다 |
 | `ci / frontend-check (pull_request)` | 코드만 바뀐 frontend PR 은 이 검사만 컴파일 오류를 잡는다 |
 | `ci / syntax-check (pull_request)` | 쉘 · YAML · JSON 오류는 머지 뒤 배포 · 설정 적용 때에야 드러난다 |

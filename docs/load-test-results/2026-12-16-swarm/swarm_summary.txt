@@ -1,0 +1,3 @@
+﻿시험 종료 2026-12-16T22:25:57
+대상 https://gamenuri.store / 매니저 mgr1 / gamenuri_price-svc 원래 replicas 2 / 복구 True
+파일: *_events.csv (단계·시각), *_A_stages_*, *_B_r*_*, *_services.txt, *_<노드>_containers|vm|state.csv

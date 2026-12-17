@@ -1,0 +1,488 @@
+﻿== before  2026-12-16T21:11:05
+  gamenuri_price-svc.1 app1 Running Running 2 hours ago 
+  gamenuri_price-svc.1 app1 Shutdown Shutdown 2 hours ago 
+  gamenuri_price-svc.1 app1 Shutdown Shutdown 2 hours ago 
+  gamenuri_price-svc.1 app1 Shutdown Complete 3 hours ago 
+  gamenuri_price-svc.1 app1 Shutdown Complete 3 hours ago 
+  gamenuri_price-svc.2 app2 Running Running 2 hours ago 
+  gamenuri_price-svc.2 app2 Shutdown Shutdown 2 hours ago 
+  gamenuri_price-svc.2 app2 Shutdown Shutdown 2 hours ago 
+  gamenuri_price-svc.2 app2 Shutdown Complete 3 hours ago 
+  gamenuri_price-svc.2 app2 Shutdown Complete 3 hours ago 
+  -- 멈춘(교체된) 작업 전체
+  gamenuri_alloy.6cg3t9r7ps15pjauugpa5ma93 data1 Shutdown 2 hours ago 
+  gamenuri_alloy.n1ztqffnprgc26fx6yoo7wbv0 data3 Shutdown 2 hours ago 
+  gamenuri_alloy.p73gq9uq4f0heqgep2czbc16k app2 Shutdown 2 hours ago 
+  gamenuri_alloy.pa0yghi5qbm3wq02e98gp0kz9 app1 Shutdown 2 hours ago 
+  gamenuri_alloy.wtatsv8znw4ww2ty78tsx4fp4 mon1 Shutdown 2 hours ago 
+  gamenuri_alloy.x08t2wuul9mlszwfpnim55ko5 mgr1 Shutdown 2 hours ago 
+  gamenuri_alloy.xmcte5q8vbn038g15csna08az data2 Shutdown 2 hours ago 
+  gamenuri_blackbox-exporter.1 mon1 Shutdown 2 hours ago 
+  gamenuri_event-svc.1 app2 Shutdown 2 hours ago 
+  gamenuri_event-svc.1 app2 Shutdown 2 hours ago 
+  gamenuri_event-svc.1 app2 Complete 3 hours ago 
+  gamenuri_event-svc.1 app2 Complete 3 hours ago 
+  gamenuri_event-svc.2 app1 Shutdown 2 hours ago 
+  gamenuri_event-svc.2 app1 Shutdown 2 hours ago 
+  gamenuri_event-svc.2 app1 Complete 3 hours ago 
+  gamenuri_event-svc.2 app1 Complete 3 hours ago 
+  gamenuri_game-svc.1 app1 Shutdown 2 hours ago 
+  gamenuri_game-svc.1 app1 Shutdown 2 hours ago 
+  gamenuri_game-svc.1 app1 Complete 3 hours ago 
+  gamenuri_game-svc.1 app1 Complete 3 hours ago 
+  gamenuri_game-svc.2 app2 Shutdown 2 hours ago 
+  gamenuri_game-svc.2 app2 Shutdown 2 hours ago 
+  gamenuri_game-svc.2 app2 Complete 3 hours ago 
+  gamenuri_game-svc.2 app2 Complete 3 hours ago 
+  gamenuri_kafka-exporter.1 data2 Failed 3 hours ago "task: non-zero exit (255)"
+  gamenuri_loki.1 mon1 Shutdown 2 hours ago 
+  gamenuri_monstache.1 data2 Shutdown 3 hours ago 
+  gamenuri_monstache.1 data2 Failed 3 hours ago "task: non-zero exit (1)"
+  gamenuri_monstache.1 data2 Failed 3 hours ago "task: non-zero exit (1)"
+  gamenuri_monstache.1 data2 Failed 3 hours ago "task: non-zero exit (1)"
+  gamenuri_price-svc.1 app1 Shutdown 2 hours ago 
+  gamenuri_price-svc.1 app1 Shutdown 2 hours ago 
+  gamenuri_price-svc.1 app1 Complete 3 hours ago 
+  gamenuri_price-svc.1 app1 Complete 3 hours ago 
+  gamenuri_price-svc.2 app2 Shutdown 2 hours ago 
+  gamenuri_price-svc.2 app2 Shutdown 2 hours ago 
+  gamenuri_price-svc.2 app2 Complete 3 hours ago 
+  gamenuri_price-svc.2 app2 Complete 3 hours ago 
+  gamenuri_prometheus.1 mon1 Shutdown 2 hours ago 
+  gamenuri_prometheus.1 mon1 Shutdown 2 hours ago 
+  gamenuri_pushgateway.1 mon1 Failed 2 hours ago "task: non-zero exit (137)"
+  gamenuri_refiner.1 data3 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 2 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 2 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 2 hours ago 
+  gamenuri_review-svc.1 app2 Complete 3 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 2 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 2 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 2 hours ago 
+  gamenuri_review-svc.2 app1 Complete 3 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 2 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 2 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 2 hours ago 
+  gamenuri_user-svc.1 app1 Complete 3 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 2 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 2 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 2 hours ago 
+  gamenuri_user-svc.2 app2 Complete 3 hours ago 
+== after-A  2026-12-16T22:03:38
+  gamenuri_price-svc.1 app1 Running Running 36 seconds ago 
+  gamenuri_price-svc.1 app1 Shutdown Failed 47 seconds ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Shutdown Failed 2 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Shutdown Failed 4 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Shutdown Failed 7 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Running Running about a minute ago 
+  gamenuri_price-svc.2 app2 Shutdown Failed about a minute ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 3 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 6 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 7 minutes ago "task: non-zero exit (137): do…"
+  -- 멈춘(교체된) 작업 전체
+  gamenuri_alloy.6cg3t9r7ps15pjauugpa5ma93 data1 Shutdown 3 hours ago 
+  gamenuri_alloy.n1ztqffnprgc26fx6yoo7wbv0 data3 Shutdown 3 hours ago 
+  gamenuri_alloy.p73gq9uq4f0heqgep2czbc16k app2 Shutdown 3 hours ago 
+  gamenuri_alloy.pa0yghi5qbm3wq02e98gp0kz9 app1 Shutdown 3 hours ago 
+  gamenuri_alloy.wtatsv8znw4ww2ty78tsx4fp4 mon1 Shutdown 3 hours ago 
+  gamenuri_alloy.x08t2wuul9mlszwfpnim55ko5 mgr1 Shutdown 3 hours ago 
+  gamenuri_alloy.xmcte5q8vbn038g15csna08az data2 Shutdown 3 hours ago 
+  gamenuri_blackbox-exporter.1 mon1 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Complete 4 hours ago 
+  gamenuri_event-svc.1 app2 Complete 4 hours ago 
+  gamenuri_event-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_event-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_event-svc.2 app1 Complete 4 hours ago 
+  gamenuri_event-svc.2 app1 Complete 4 hours ago 
+  gamenuri_game-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_game-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_game-svc.1 app1 Complete 4 hours ago 
+  gamenuri_game-svc.1 app1 Complete 4 hours ago 
+  gamenuri_game-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_game-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_game-svc.2 app2 Complete 4 hours ago 
+  gamenuri_game-svc.2 app2 Complete 4 hours ago 
+  gamenuri_kafka-exporter.1 data2 Failed 4 hours ago "task: non-zero exit (255)"
+  gamenuri_loki.1 mon1 Shutdown 3 hours ago 
+  gamenuri_monstache.1 data2 Shutdown 4 hours ago 
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_price-svc.1 app1 Failed 47 seconds ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Failed 2 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Failed 4 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Failed 7 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed about a minute ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 3 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 6 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 7 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_prometheus.1 mon1 Shutdown 3 hours ago 
+  gamenuri_prometheus.1 mon1 Shutdown 3 hours ago 
+  gamenuri_pushgateway.1 mon1 Failed 3 hours ago "task: non-zero exit (137)"
+  gamenuri_refiner.1 data3 Shutdown 4 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Complete 4 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Complete 4 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Complete 4 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Complete 4 hours ago 
+== scaled-1  2026-12-16T22:04:09
+  gamenuri_price-svc.1 app1 Running Running about a minute ago 
+  gamenuri_price-svc.1 app1 Shutdown Failed about a minute ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Shutdown Failed 3 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Shutdown Failed 5 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Shutdown Failed 7 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 2 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 4 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 6 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 8 minutes ago "task: non-zero exit (137): do…"
+  -- 멈춘(교체된) 작업 전체
+  gamenuri_alloy.6cg3t9r7ps15pjauugpa5ma93 data1 Shutdown 3 hours ago 
+  gamenuri_alloy.n1ztqffnprgc26fx6yoo7wbv0 data3 Shutdown 3 hours ago 
+  gamenuri_alloy.p73gq9uq4f0heqgep2czbc16k app2 Shutdown 3 hours ago 
+  gamenuri_alloy.pa0yghi5qbm3wq02e98gp0kz9 app1 Shutdown 3 hours ago 
+  gamenuri_alloy.wtatsv8znw4ww2ty78tsx4fp4 mon1 Shutdown 3 hours ago 
+  gamenuri_alloy.x08t2wuul9mlszwfpnim55ko5 mgr1 Shutdown 3 hours ago 
+  gamenuri_alloy.xmcte5q8vbn038g15csna08az data2 Shutdown 3 hours ago 
+  gamenuri_blackbox-exporter.1 mon1 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Complete 4 hours ago 
+  gamenuri_event-svc.1 app2 Complete 4 hours ago 
+  gamenuri_event-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_event-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_event-svc.2 app1 Complete 4 hours ago 
+  gamenuri_event-svc.2 app1 Complete 4 hours ago 
+  gamenuri_game-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_game-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_game-svc.1 app1 Complete 4 hours ago 
+  gamenuri_game-svc.1 app1 Complete 4 hours ago 
+  gamenuri_game-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_game-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_game-svc.2 app2 Complete 4 hours ago 
+  gamenuri_game-svc.2 app2 Complete 4 hours ago 
+  gamenuri_kafka-exporter.1 data2 Failed 4 hours ago "task: non-zero exit (255)"
+  gamenuri_loki.1 mon1 Shutdown 3 hours ago 
+  gamenuri_monstache.1 data2 Shutdown 4 hours ago 
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_price-svc.1 app1 Failed about a minute ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Failed 3 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Failed 5 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Failed 7 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 2 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 4 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 6 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 8 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_prometheus.1 mon1 Shutdown 3 hours ago 
+  gamenuri_prometheus.1 mon1 Shutdown 3 hours ago 
+  gamenuri_pushgateway.1 mon1 Failed 3 hours ago "task: non-zero exit (137)"
+  gamenuri_refiner.1 data3 Shutdown 4 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Complete 4 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Complete 4 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Complete 4 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Complete 4 hours ago 
+== after-B1  2026-12-16T22:13:10
+  gamenuri_price-svc.1 app1 Running Running 48 seconds ago 
+  gamenuri_price-svc.1 app2 Shutdown Failed about a minute ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app2 Shutdown Failed 2 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app2 Shutdown Failed 3 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app2 Shutdown Failed 5 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 11 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 13 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 15 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 17 minutes ago "task: non-zero exit (137): do…"
+  -- 멈춘(교체된) 작업 전체
+  gamenuri_alloy.6cg3t9r7ps15pjauugpa5ma93 data1 Shutdown 3 hours ago 
+  gamenuri_alloy.n1ztqffnprgc26fx6yoo7wbv0 data3 Shutdown 3 hours ago 
+  gamenuri_alloy.p73gq9uq4f0heqgep2czbc16k app2 Shutdown 3 hours ago 
+  gamenuri_alloy.pa0yghi5qbm3wq02e98gp0kz9 app1 Shutdown 3 hours ago 
+  gamenuri_alloy.wtatsv8znw4ww2ty78tsx4fp4 mon1 Shutdown 3 hours ago 
+  gamenuri_alloy.x08t2wuul9mlszwfpnim55ko5 mgr1 Shutdown 3 hours ago 
+  gamenuri_alloy.xmcte5q8vbn038g15csna08az data2 Shutdown 3 hours ago 
+  gamenuri_blackbox-exporter.1 mon1 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Complete 4 hours ago 
+  gamenuri_event-svc.1 app2 Complete 4 hours ago 
+  gamenuri_event-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_event-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_event-svc.2 app1 Complete 4 hours ago 
+  gamenuri_event-svc.2 app1 Complete 4 hours ago 
+  gamenuri_game-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_game-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_game-svc.1 app1 Complete 4 hours ago 
+  gamenuri_game-svc.1 app1 Complete 4 hours ago 
+  gamenuri_game-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_game-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_game-svc.2 app2 Complete 4 hours ago 
+  gamenuri_game-svc.2 app2 Complete 4 hours ago 
+  gamenuri_kafka-exporter.1 data2 Failed 4 hours ago "task: non-zero exit (255)"
+  gamenuri_loki.1 mon1 Shutdown 3 hours ago 
+  gamenuri_monstache.1 data2 Shutdown 4 hours ago 
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_price-svc.1 app2 Failed about a minute ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app2 Failed 2 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app2 Failed 3 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app2 Failed 5 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 11 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 13 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 15 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 17 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_prometheus.1 mon1 Shutdown 3 hours ago 
+  gamenuri_prometheus.1 mon1 Shutdown 3 hours ago 
+  gamenuri_pushgateway.1 mon1 Failed 3 hours ago "task: non-zero exit (137)"
+  gamenuri_refiner.1 data3 Shutdown 4 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Complete 4 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Complete 4 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Complete 4 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Complete 4 hours ago 
+== scaled-2  2026-12-16T22:14:16
+  gamenuri_price-svc.1 app1 Running Running 30 seconds ago 
+  gamenuri_price-svc.1 app1 Shutdown Failed 41 seconds ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app2 Shutdown Failed 2 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app2 Shutdown Failed 3 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app2 Shutdown Failed 4 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Running Running 58 seconds ago 
+  gamenuri_price-svc.2 app2 Shutdown Failed 12 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 14 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 16 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 18 minutes ago "task: non-zero exit (137): do…"
+  -- 멈춘(교체된) 작업 전체
+  gamenuri_alloy.6cg3t9r7ps15pjauugpa5ma93 data1 Shutdown 3 hours ago 
+  gamenuri_alloy.n1ztqffnprgc26fx6yoo7wbv0 data3 Shutdown 3 hours ago 
+  gamenuri_alloy.p73gq9uq4f0heqgep2czbc16k app2 Shutdown 3 hours ago 
+  gamenuri_alloy.pa0yghi5qbm3wq02e98gp0kz9 app1 Shutdown 3 hours ago 
+  gamenuri_alloy.wtatsv8znw4ww2ty78tsx4fp4 mon1 Shutdown 3 hours ago 
+  gamenuri_alloy.x08t2wuul9mlszwfpnim55ko5 mgr1 Shutdown 3 hours ago 
+  gamenuri_alloy.xmcte5q8vbn038g15csna08az data2 Shutdown 3 hours ago 
+  gamenuri_blackbox-exporter.1 mon1 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Complete 4 hours ago 
+  gamenuri_event-svc.1 app2 Complete 4 hours ago 
+  gamenuri_event-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_event-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_event-svc.2 app1 Complete 4 hours ago 
+  gamenuri_event-svc.2 app1 Complete 4 hours ago 
+  gamenuri_game-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_game-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_game-svc.1 app1 Complete 4 hours ago 
+  gamenuri_game-svc.1 app1 Complete 4 hours ago 
+  gamenuri_game-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_game-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_game-svc.2 app2 Complete 4 hours ago 
+  gamenuri_game-svc.2 app2 Complete 4 hours ago 
+  gamenuri_kafka-exporter.1 data2 Failed 4 hours ago "task: non-zero exit (255)"
+  gamenuri_loki.1 mon1 Shutdown 3 hours ago 
+  gamenuri_monstache.1 data2 Shutdown 4 hours ago 
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_price-svc.1 app1 Failed 42 seconds ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app2 Failed 2 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app2 Failed 3 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app2 Failed 4 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 12 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 14 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 16 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 18 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_prometheus.1 mon1 Shutdown 3 hours ago 
+  gamenuri_prometheus.1 mon1 Shutdown 3 hours ago 
+  gamenuri_pushgateway.1 mon1 Failed 3 hours ago "task: non-zero exit (137)"
+  gamenuri_refiner.1 data3 Shutdown 4 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Complete 4 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Complete 4 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Complete 4 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Complete 4 hours ago 
+== after-B2  2026-12-16T22:23:17
+  gamenuri_price-svc.1 app1 Running Running 39 seconds ago 
+  gamenuri_price-svc.1 app1 Shutdown Failed 50 seconds ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Shutdown Failed 3 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Shutdown Failed 5 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Shutdown Failed 9 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Running Running about a minute ago 
+  gamenuri_price-svc.2 app2 Shutdown Failed 2 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 4 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 6 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 21 minutes ago "task: non-zero exit (137): do…"
+  -- 멈춘(교체된) 작업 전체
+  gamenuri_alloy.6cg3t9r7ps15pjauugpa5ma93 data1 Shutdown 3 hours ago 
+  gamenuri_alloy.n1ztqffnprgc26fx6yoo7wbv0 data3 Shutdown 3 hours ago 
+  gamenuri_alloy.p73gq9uq4f0heqgep2czbc16k app2 Shutdown 3 hours ago 
+  gamenuri_alloy.pa0yghi5qbm3wq02e98gp0kz9 app1 Shutdown 3 hours ago 
+  gamenuri_alloy.wtatsv8znw4ww2ty78tsx4fp4 mon1 Shutdown 3 hours ago 
+  gamenuri_alloy.x08t2wuul9mlszwfpnim55ko5 mgr1 Shutdown 3 hours ago 
+  gamenuri_alloy.xmcte5q8vbn038g15csna08az data2 Shutdown 3 hours ago 
+  gamenuri_blackbox-exporter.1 mon1 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Complete 4 hours ago 
+  gamenuri_event-svc.1 app2 Complete 4 hours ago 
+  gamenuri_event-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_event-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_event-svc.2 app1 Complete 4 hours ago 
+  gamenuri_event-svc.2 app1 Complete 4 hours ago 
+  gamenuri_game-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_game-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_game-svc.1 app1 Complete 4 hours ago 
+  gamenuri_game-svc.1 app1 Complete 4 hours ago 
+  gamenuri_game-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_game-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_game-svc.2 app2 Complete 4 hours ago 
+  gamenuri_game-svc.2 app2 Complete 4 hours ago 
+  gamenuri_kafka-exporter.1 data2 Failed 4 hours ago "task: non-zero exit (255)"
+  gamenuri_loki.1 mon1 Shutdown 3 hours ago 
+  gamenuri_monstache.1 data2 Shutdown 4 hours ago 
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_price-svc.1 app1 Failed 50 seconds ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Failed 3 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Failed 5 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Failed 9 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 2 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 4 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 6 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 21 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_prometheus.1 mon1 Shutdown 3 hours ago 
+  gamenuri_prometheus.1 mon1 Shutdown 3 hours ago 
+  gamenuri_pushgateway.1 mon1 Failed 3 hours ago "task: non-zero exit (137)"
+  gamenuri_refiner.1 data3 Shutdown 4 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Complete 4 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Complete 4 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Complete 4 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Complete 4 hours ago 
+== final  2026-12-16T22:25:49
+  gamenuri_price-svc.1 app1 Running Running 3 minutes ago 
+  gamenuri_price-svc.1 app1 Shutdown Failed 3 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Shutdown Failed 5 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Shutdown Failed 7 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Shutdown Failed 12 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Running Running 2 minutes ago 
+  gamenuri_price-svc.2 app2 Shutdown Failed 2 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 4 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 6 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Shutdown Failed 8 minutes ago "task: non-zero exit (137): do…"
+  -- 멈춘(교체된) 작업 전체
+  gamenuri_alloy.6cg3t9r7ps15pjauugpa5ma93 data1 Shutdown 3 hours ago 
+  gamenuri_alloy.n1ztqffnprgc26fx6yoo7wbv0 data3 Shutdown 3 hours ago 
+  gamenuri_alloy.p73gq9uq4f0heqgep2czbc16k app2 Shutdown 3 hours ago 
+  gamenuri_alloy.pa0yghi5qbm3wq02e98gp0kz9 app1 Shutdown 3 hours ago 
+  gamenuri_alloy.wtatsv8znw4ww2ty78tsx4fp4 mon1 Shutdown 3 hours ago 
+  gamenuri_alloy.x08t2wuul9mlszwfpnim55ko5 mgr1 Shutdown 3 hours ago 
+  gamenuri_alloy.xmcte5q8vbn038g15csna08az data2 Shutdown 3 hours ago 
+  gamenuri_blackbox-exporter.1 mon1 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_event-svc.1 app2 Complete 4 hours ago 
+  gamenuri_event-svc.1 app2 Complete 4 hours ago 
+  gamenuri_event-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_event-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_event-svc.2 app1 Complete 4 hours ago 
+  gamenuri_event-svc.2 app1 Complete 4 hours ago 
+  gamenuri_game-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_game-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_game-svc.1 app1 Complete 4 hours ago 
+  gamenuri_game-svc.1 app1 Complete 4 hours ago 
+  gamenuri_game-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_game-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_game-svc.2 app2 Complete 4 hours ago 
+  gamenuri_game-svc.2 app2 Complete 4 hours ago 
+  gamenuri_kafka-exporter.1 data2 Failed 4 hours ago "task: non-zero exit (255)"
+  gamenuri_loki.1 mon1 Shutdown 3 hours ago 
+  gamenuri_monstache.1 data2 Shutdown 4 hours ago 
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_monstache.1 data2 Failed 4 hours ago "task: non-zero exit (1)"
+  gamenuri_price-svc.1 app1 Failed 3 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Failed 5 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Failed 7 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.1 app1 Failed 12 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 2 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 4 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 6 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_price-svc.2 app2 Failed 8 minutes ago "task: non-zero exit (137): do…"
+  gamenuri_prometheus.1 mon1 Shutdown 3 hours ago 
+  gamenuri_prometheus.1 mon1 Shutdown 3 hours ago 
+  gamenuri_pushgateway.1 mon1 Failed 3 hours ago "task: non-zero exit (137)"
+  gamenuri_refiner.1 data3 Shutdown 4 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Shutdown 3 hours ago 
+  gamenuri_review-svc.1 app2 Complete 4 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Shutdown 3 hours ago 
+  gamenuri_review-svc.2 app1 Complete 4 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Shutdown 3 hours ago 
+  gamenuri_user-svc.1 app1 Complete 4 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Shutdown 3 hours ago 
+  gamenuri_user-svc.2 app2 Complete 4 hours ago 

@@ -122,7 +122,7 @@ Steam 사용자 데이터를 모아 **어디서, 언제 사는 게 가장 싼지
   - 파트: `infra`, `collector`, `pipeline`, `backend`, `frontend`, `analysis`, `docs`, `shared`
 - 커밋: `[파트] 무엇을 했는지 (NW2-번호)` 예) `[collector] 다나와 검색 결과 파싱 추가 (NW2-27)`
 - PR 하나에는 한 파트만. contracts/shared 변경은 따로 PR.
-- merge 방식: Squash merge.
+- merge 방식: Merge commit ("Create merge commit").
 - 매일 작업 시작 전 `git pull --rebase origin main`.
 
 ## 8. 환경 변수

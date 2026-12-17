@@ -1,6 +1,7 @@
 # 결정 기록
 형식: `YYYY-MM-DD | 결정 | 이유`
 
+- 2026-12-17 | **PR 머지 방식은 Squash 가 아니라 Merge commit 으로 한다** (CLAUDE.md 7장 수정) | 팀에서 기본 머지 방식을 바꾸기로 정함
 - 2026-12-17 | **Swarm 일정(수집 · 백업)의 장애 자동 전환은 두지 않고 mgr1 → mgr2 수동 전환한다. 수집기 상태(`collector-state`)는 노드별 named volume 그대로 둔다** | 자동 전환(`swarm-cronjob`)은 docker.sock 을 컨테이너에 주지 않는 결정을 되돌리고 매니저 drain 도 풀어야 한다. 상태가 나뉘어도 리뷰를 다시 받을 뿐 MongoDB 가 중복을 거른다. 절차 `deploy/README.md` 4장 · `infra/backup/README.md` 8.9
 - 2026-12-16 | **Swarm 매니저 중 mgr1 은 drain 하지 않는다 (mgr2 · mgr3 만 drain)** | 멈춤 감지용 `socket-proxy` 는 manager 에서만 task 목록을 물을 수 있는데 3대 모두 drain 이라 배치할 곳이 없었다. 다른 서비스는 배치 조건이 있어 mgr1 에는 에이전트 2개만 더 온다
 - 2026-12-16 | **Swarm 은 구축할 때 처음부터 DB · 정제기 상태를 `/DATA/<이름>` 바인드 볼륨으로 둔다** (data1 · data2 · data3, 폴더는 첫 배포 전 `deploy/targets/prepare-data-dirs.sh swarm`, `infra/backup/README.md` 3.7). collector-state 는 named volume 그대로 | node0 과 같은 이유(G1). Swarm 은 아직 구축 전이라 옮길 것 없이 시작할 수 있다. 수집기는 app1 · app2 중 아무 데서나 떠 상태가 노드마다 따로라 폴더만 옮겨서는 안 풀린다

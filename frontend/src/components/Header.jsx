@@ -65,7 +65,7 @@ export default function Header() {
         </nav>
         <form className="searchbox" onSubmit={submit} ref={box}>
           <input
-            value={q} placeholder="어떤 게임을 찾으세요?"
+            value={q} placeholder="찾는 게임을 입력하세요"
             onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
             onKeyDown={(e) => e.key === 'Escape' && setOpen(false)} autoComplete="off"
             aria-label="게임 검색"

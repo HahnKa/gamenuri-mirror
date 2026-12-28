@@ -1,4 +1,4 @@
-# 도메인 · HTTPS(인증서) 워크북 (2026-12-15)
+# 도메인 · HTTPS(인증서) 워크북 (2026-12-15, 12-18 갱신)
 
 `gamenuri.store` 를 강의실 LAN의 입구 주소(192.168.0.244)에 연결하고, Let's Encrypt 인증서로 HTTPS를 켠 과정이다.
 처음부터 따라 하면 같은 결과가 나오도록 정리했다. 입구(HAProxy) 설정은 `WORKBOOK-HAProxy.md`, 구글 로그인은 `WORKBOOK-구글-로그인.md`.
@@ -98,5 +98,5 @@ echo | openssl s_client -connect gamenuri.store:443 -servername gamenuri.store 2
 
 ## 9. 남은 일
 
-- 2027-03-15 전 갱신 (달력에 표시).
-- Swarm 입구를 app1 로 옮길 때 같은 pem 을 app1 에 둔다 (`WORKBOOK-HAProxy.md` 7장).
+- 2027-03-15 전 갱신 (달력에 표시). 갱신하면 **node0 과 app1 두 곳**의 pem 을 같이 바꾼다.
+- ~~Swarm 입구를 app1 로 옮길 때 같은 pem 을 app1 에 둔다~~ → 12/16 완료 (`/etc/haproxy/certs/gamenuri.store.pem`, `WORKBOOK-HAProxy.md` 7장).

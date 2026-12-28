@@ -1,4 +1,4 @@
-# HAProxy(입구 로드밸런서) 워크북 (2026-12-15)
+# HAProxy(입구 로드밸런서) 워크북 (2026-12-15, 12-18 갱신)
 
 사용자가 처음 만나는 입구다. 80 은 443 으로 보내고, HTTPS 를 풀어서 frontend 2대에 번갈아 보낸다.
 인증서는 `WORKBOOK-도메인-HTTPS.md` 에서 만든다.
@@ -90,11 +90,22 @@ sudo docker compose -p gamenuri-compose --env-file deploy/.env.compose \
 
 pem 을 새로 만든 뒤 컨테이너만 재시작한다 (`WORKBOOK-도메인-HTTPS.md` 7장).
 
-## 7. Swarm(app1) 으로 옮길 때
+## 7. Swarm 의 입구 (app1, 12/16 구축)
 
-- 같은 설정에서 `server` 두 줄만 `app1:8080`, `app2:8080` 으로 바꾼다 (frontend 가 호스트 모드 8080 을 열어야 하므로 Swarm 배포에 `TARGET_V2=1` 이 필요하다).
-- 입구는 app1(192.168.0.244) 에 올리고 같은 인증서(pem)를 둔다.
-- 아직 Swarm 서비스로 넣지 않았다 → Swarm 배포 때 작성 (`WORKBOOK-Swarm-배포.md` 예정).
+Swarm 에서는 HAProxy 를 **컨테이너가 아니라 app1 VM 에 apt 로 설치**했다 (systemd 서비스).
+
+| | Single (node0) | Swarm (app1) |
+|---|---|---|
+| 설치 | Compose 서비스 `haproxy` (컨테이너) | `apt install haproxy` (VM) |
+| 설정 | `deploy/targets/haproxy.compose.cfg` | `deploy/targets/haproxy.app1.cfg` → `/etc/haproxy/haproxy.cfg` |
+| 뒤쪽 서버 | `frontend:80`, `frontend2:80` (Docker DNS) | `app1:8080`, `app2:8080` (VM 의 호스트 모드 포트) |
+| 인증서 | `deploy/.tls/gamenuri.store.pem` | 같은 pem 을 `/etc/haproxy/certs/` 에 (0600) |
+| 관리 | `docker compose … restart haproxy` | `sudo systemctl restart haproxy` |
+
+- 왜 VM 에 깔았나: Swarm 서비스로 80 · 443 을 열면 ingress 가 **9대 모두**의 80 · 443 을 잡는다. 입구는 app1 한 곳이면 되므로 VM 에 둔다.
+- frontend 가 각 app 노드에서 8080 을 직접 열어야 하므로 Swarm 배포는 `TARGET_V2=1` 로 한다.
+- 설치 명령은 `deploy/targets/README.md` 의 "Swarm 입구", 실제 구축 기록은 `../한예찬/WORKBOOK-swarm-구축.md` 1장 9단계.
+- 12/16 확인: `https://gamenuri.store/api/health` 200, 응답이 app1 · app2 번갈아.
 
 ## 8. 한계 (발표에서 숨기지 않는다)
 
@@ -107,5 +118,5 @@ pem 을 새로 만든 뒤 컨테이너만 재시작한다 (`WORKBOOK-도메인-H
 |---|---|---|
 | 컨테이너가 안 뜨고 바로 종료 | pem 파일 없음 · 권한 | `WORKBOOK-도메인-HTTPS.md` 4장 |
 | 80 · 443 이 이미 사용 중 | VM 의 haproxy 서비스 | `systemctl disable --now haproxy` |
-| `503 Service Unavailable` | frontend 두 대 모두 건강 검사 실패 | `docker compose ps`, `curl http://localhost:8081/nginx-health` |
+| `503 Service Unavailable` | frontend 두 대 모두 건강 검사 실패 | `docker compose ps`, `curl http://192.168.0.244:8081/nginx-health` (frontend 포트는 LAN 주소에만 열려 있어 `localhost` 로는 안 된다) |
 | 로그인 후 바로 풀림 | `COOKIE_SECURE=true` 인데 HTTP 로 접속 | https 로 접속 · `X-Forwarded-Proto` 확인 |

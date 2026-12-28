@@ -1,4 +1,4 @@
-# 구글 로그인 워크북 (2026-12-15)
+# 구글 로그인 워크북 (2026-12-15, 12-18 갱신)
 
 구글 OAuth 로 로그인하게 만든 과정이다. 로그인은 **도메인 + HTTPS 가 있어야** 한다 (`WORKBOOK-도메인-HTTPS.md`, `WORKBOOK-HAProxy.md` 를 먼저).
 **Client ID · Client Secret 값은 이 문서에 적지 않는다.** 이름과 넣는 법만 적는다.
@@ -6,7 +6,7 @@
 ## 0. 완성된 모습
 
 - 화면의 "구글로 로그인" → 구글 → 다시 `https://gamenuri.store` 로 돌아와 로그인 상태.
-- 세션은 Valkey 에 7일, 브라우저에는 `Secure` 쿠키.
+- 세션은 Valkey 에 **24시간** (12/16 에 7일 → 24시간, 이유는 `WORKBOOK-Valkey.md` 2절), 브라우저에는 `Secure` · `HttpOnly` 쿠키.
 - 코드는 `backend/app/api/auth.py` 의 `/api/auth/google/login` · `/api/auth/google/callback` (API 명세 `docs/contracts/api.md`).
 
 ```
@@ -93,5 +93,6 @@ sudo docker compose -p gamenuri-compose --env-file deploy/.env.compose \
 
 ## 8. 남은 일
 
-- Swarm 배포 때: `setup-swarm.sh` 의 `google_client_secret` 프롬프트로 Docker secret 에 넣고, `PUBLIC_BASE_URL=https://gamenuri.store` 를 같은 방식으로 지정 (`WORKBOOK-Swarm-배포.md` 예정).
+- Swarm: `deploy/setup-swarm.sh` 가 `google_client_secret` 을 프롬프트로 받아 **Docker secret** 으로 넣고, `deploy/.env` 에 `PUBLIC_BASE_URL=https://gamenuri.store` 를 둔다.
+  입구가 같은 주소(.244 = app1)라 구글 콘솔의 리디렉션 URI 는 **바꿀 필요가 없다**. 구축 순서는 `../한예찬/WORKBOOK-swarm-구축.md`.
 - 동의 화면을 "프로덕션"으로 올릴 필요는 없다 (발표는 테스트 사용자로 충분).

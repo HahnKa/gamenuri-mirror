@@ -1,4 +1,4 @@
-# 겜누리 VM 구축 워크북 (2026-12-11)
+# 겜누리 VM 구축 워크북 (2026-12-11, 12-13 공통 설정 추가, 12-18 남은 작업 정리)
 
 템플릿 VM 하나를 복제해 devops 외 10대를 만들고 네트워크를 잡은 과정이다. 처음부터 따라 하면 같은 구성이 나오도록 정리했다.
 이전 구성(Rocky Linux 17대, 게이트웨이 방식, `docs/network.md`)과 다르다. 지금 VM의 주소는 이 문서를 따른다.
@@ -75,13 +75,16 @@ sudo docker run hello-world     # Docker 동작
 
 ## 5. 남은 작업
 
-- ~~`/etc/hosts` 배포~~ (12/13 완료, 6장)
-- Swarm 초기화(`--advertise-addr 192.168.0.241`) · 노드 참여 · 라벨
-- Harbor 인증서 배포는 12/13 완료(6장). `docker login`과 pull 확인은 남음
-- HAProxy (Swarm은 app1, Single은 node0 안)
-- 방화벽
-- 백업 저장 위치, 부하 테스트 실행 위치 정하기
-- `deploy/targets/haproxy.cfg`, `render.py`의 옛 주소(`192.168.56.x`) 갱신
+| 작업 | 상태 |
+|---|---|
+| `/etc/hosts` 배포 | 12/13 완료 (6장) |
+| Harbor 인증서 배포 · `docker login` · pull | 12/13 인증서, 12/14 node0 · 12/16 Swarm 에서 pull 확인 |
+| Swarm 초기화 · 노드 참여 · 라벨 | 12/16 완료 (`../한예찬/WORKBOOK-swarm-구축.md`) |
+| HAProxy | Single = node0 안 컨테이너, Swarm = app1 VM (`WORKBOOK-HAProxy.md`) |
+| 방화벽 | node0 노출 포트(8081 · 8082)는 `gamenuri-publish-firewall` 로 .244 · .240 만 허용 (12/16) |
+| 백업 저장 위치 | Single = node0 `/srv/gamenuri/backup` (+ devops 사본), Swarm = data3 `/srv/gamenuri/backup` |
+| 부하 테스트 실행 위치 | 개인 PC 에서 Locust (12/15, `docs/load-test-single-result.md`) |
+| `render.py` 옛 주소(`192.168.56.x`) | 갱신 완료 (192.168.0.x). `deploy/targets/haproxy.cfg` 는 게이트웨이 VM 후보용이라 지금은 쓰지 않는다 |
 
 ## 6. 구축 후 공통 설정 (12/13, Swarm 노드 9대)
 
